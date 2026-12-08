@@ -234,39 +234,15 @@ button {
   font-style: italic;
 }
 
-/* ------------------------------ LINHA DE BRASA (progresso) ----------------*/
-.ember-line {
+/* ------------------------------ PROGRESSO DE LEITURA ---------------------*/
+.read-progress {
   position: fixed;
   top: 0;
   left: 0;
-  height: 3px;
+  height: 2px;
   width: 0%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--accent) 35%,
-    var(--accent) 100%
-  );
-  z-index: 9999;
-  transition: width 0.12s linear;
-}
-.ember-tip {
-  position: absolute;
-  right: -3px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
   background: var(--accent);
-  box-shadow:
-    0 0 8px 2px rgba(210, 175, 102, 0.8),
-    0 0 2px 1px rgba(255, 255, 255, 0.5);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ember-line {
-    transition: none;
-  }
+  z-index: 9999;
 }
 
 /* ------------------------------ CABEÇALHO ----------------------------------*/
@@ -721,40 +697,17 @@ select#sortOrder:focus {
 .specimen {
   display: flex;
   flex-direction: column;
-  opacity: 0;
-  animation: specimenIn 0.4s var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
 }
-@keyframes specimenIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .specimen {
-    animation: none;
-    opacity: 1;
-  }
-}
-
 .specimen-link {
   display: flex;
   flex-direction: column;
   flex: 1;
   border: 1px solid var(--border);
   background: var(--surface);
-  transition:
-    border-color var(--dur-2) var(--ease-out),
-    transform var(--dur-2) var(--ease-out);
+  transition: border-color var(--dur-2) var(--ease-out);
 }
 .specimen-link:hover {
   border-color: var(--accent-line);
-  transform: translateY(-3px);
 }
 
 .specimen-plate {
@@ -1103,7 +1056,6 @@ select#sortOrder:focus {
 }
 .content img.zoomable:hover {
   opacity: 0.9;
-  transform: scale(1.005);
 }
 .content strong {
   color: var(--text);
@@ -1194,27 +1146,6 @@ body.reading-mode #toggleReadingMode {
 }
 
 /* ------------------------------ BANNER DE RETOMADA -------------------------------*/
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 14px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-@keyframes slideUpDirect {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .resume-banner {
   position: fixed;
   bottom: 26px;
@@ -1232,7 +1163,6 @@ body.reading-mode #toggleReadingMode {
   white-space: nowrap;
   max-width: calc(100vw - 32px);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-  animation: slideUp 0.3s var(--ease-out) both;
 }
 .resume-text {
   color: var(--text-dim);
@@ -1271,7 +1201,6 @@ body.reading-mode #toggleReadingMode {
     transform: none;
     flex-wrap: wrap;
     white-space: normal;
-    animation: slideUpDirect 0.3s var(--ease-out) both;
   }
 }
 
@@ -1295,16 +1224,12 @@ body.reading-mode #toggleReadingMode {
   max-width: 92vw;
   max-height: 90vh;
   object-fit: contain;
-  transform: scale(0.92);
   opacity: 0;
-  transition:
-    transform 0.25s var(--ease-out),
-    opacity 0.25s ease;
+  transition: opacity 0.2s ease;
   border: 1px solid var(--border-strong);
   cursor: default;
 }
 .lightbox-overlay.lightbox-open .lightbox-img {
-  transform: scale(1);
   opacity: 1;
 }
 .lightbox-close {
@@ -1371,46 +1296,6 @@ body.reading-mode #toggleReadingMode {
   font-weight: 900;
 }
 
-/* ------------------------------ COLOFÃO (detalhe escondido) -----------------------*/
-.seal-btn {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  cursor: pointer;
-  padding: 0;
-  background: radial-gradient(
-    circle at 32% 28%,
-    var(--accent),
-    var(--accent) 72%
-  );
-  box-shadow:
-    inset 0 -2px 3px rgba(0, 0, 0, 0.4),
-    inset 0 1px 1px rgba(255, 255, 255, 0.25);
-  flex-shrink: 0;
-}
-.seal-btn:hover {
-  filter: brightness(1.15);
-}
-.colophon {
-  position: absolute;
-  bottom: calc(100% + 12px);
-  left: 0;
-  z-index: 50;
-  width: 260px;
-  background: var(--surface);
-  border: 1px solid var(--accent);
-  padding: 16px 18px;
-  font-family: var(--font-text);
-  font-style: italic;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: var(--text-dim);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-}
-.colophon[hidden] {
-  display: none;
-}
-
 /* ------------------------------ RODAPÉ -------------------------------------------*/
 .site-footer {
   border-top: 1px solid var(--border);
@@ -1449,7 +1334,7 @@ body.reading-mode #toggleReadingMode {
 @media print {
   .site-header,
   .site-footer,
-  .ember-line,
+  .read-progress,
   .peca-toolbar,
   .toc,
   .related-section,

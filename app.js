@@ -22,7 +22,6 @@ const App = (function () {
   let activeTocCleanup = null;
   let quoteCleanup = null;
   let quoteTooltipEl = null;
-  let gridFadeTimer = null;
   let internalNavCount = 0;
 
   const el = (sel) => document.querySelector(sel);
@@ -57,12 +56,6 @@ const App = (function () {
     const toggle = () => b.classList.toggle("visible", window.scrollY > 400);
     window.addEventListener("scroll", toggle, { passive: true });
     toggle();
-  }
-
-  function animatePageIn() {
-    app.classList.remove("page-enter");
-    void app.offsetHeight;
-    app.classList.add("page-enter");
   }
 
   function clearResumeBanner() {
@@ -212,18 +205,8 @@ const App = (function () {
     };
   }
 
-  // ── Transição suave da grade ────────────────────────────────────────────
-  function fadeReplaceGrid(gridEl, html) {
-    if (gridFadeTimer) clearTimeout(gridFadeTimer);
-    gridEl.style.transition = "opacity 0.12s ease";
-    gridEl.style.opacity = "0";
-    gridFadeTimer = setTimeout(() => {
-      gridEl.innerHTML = html;
-      requestAnimationFrame(() => {
-        gridEl.style.opacity = "1";
-      });
-      gridFadeTimer = null;
-    }, 130);
+  function setGrid(gridEl, html) {
+    gridEl.innerHTML = html;
   }
 
   // ── Pequenos ajudantes de conteúdo ──────────────────────────────────────
@@ -366,48 +349,6 @@ const App = (function () {
     if (y) y.textContent = new Date().getFullYear();
   }
 
-  /** Pequeno detalhe escondido: o selo do rodapé revela uma nota do arquivista. */
-  function initColophon() {
-    const btn = document.getElementById("sealBtn");
-    const box = document.getElementById("colophon");
-    if (!btn || !box) return;
-    const close = () => {
-      box.hidden = true;
-    };
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      box.hidden = !box.hidden;
-    });
-    document.addEventListener("click", (e) => {
-      if (!box.hidden && !box.contains(e.target) && e.target !== btn) close();
-    });
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") close();
-    });
-  }
-
-  /** Leve inclinação da porta ao passar o mouse — só com ponteiro fino e sem reduced-motion. */
-  function initCabinetTilt() {
-    const canHover = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    ).matches;
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (!canHover || reduced) return;
-    document.querySelectorAll(".cabinet-door").forEach((doorEl) => {
-      doorEl.addEventListener("mousemove", (e) => {
-        const r = doorEl.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        doorEl.style.transform = `perspective(600px) rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg) translateY(-4px)`;
-      });
-      doorEl.addEventListener("mouseleave", () => {
-        doorEl.style.transform = "";
-      });
-    });
-  }
-
   // ==========================================
   // DADOS
   // ==========================================
@@ -539,8 +480,6 @@ const App = (function () {
         <div id="vazioGlobal" class="empty hidden"></div>
       </section>
     `;
-    animatePageIn();
-    initCabinetTilt();
 
     const input = el("#qGlobal");
     const btn = el("#btnGlobal");
@@ -555,9 +494,7 @@ const App = (function () {
     function doGlobalSearch() {
       const q = input.value.toLowerCase().trim();
       if (!q) {
-        fadeReplaceGrid(
-          grid,
-          recents.map((item, i) => cardTemplate(item, null, i)).join(""),
+        setGrid(grid, recents.map((item, i) => cardTemplate(item, null, i)).join(""),
         );
         vazio.classList.add("hidden");
         lbl.textContent = "Últimas peças catalogadas";
@@ -569,9 +506,7 @@ const App = (function () {
           .includes(q),
       );
       if (filtered.length > 0) {
-        fadeReplaceGrid(
-          grid,
-          filtered.map((item, i) => cardTemplate(item, null, i)).join(""),
+        setGrid(grid, filtered.map((item, i) => cardTemplate(item, null, i)).join(""),
         );
         vazio.classList.add("hidden");
         lbl.textContent = `${filtered.length} resultado${filtered.length !== 1 ? "s" : ""}`;
@@ -624,7 +559,6 @@ const App = (function () {
       <section id="grid" class="grid" aria-live="polite"></section>
       <div id="vazio" class="empty hidden"></div>
     `;
-    animatePageIn();
 
     const input = el("#q");
     const sortSel = el("#sortOrder");
@@ -645,9 +579,7 @@ const App = (function () {
         ? `· ${filtered.length} de ${list.length}`
         : `· ${list.length} peça${list.length === 1 ? "" : "s"}`;
       if (filtered.length > 0) {
-        fadeReplaceGrid(
-          grid,
-          filtered
+        setGrid(grid, filtered
             .map((item, i) => cardTemplate(item, routePrefix, i))
             .join(""),
         );
@@ -689,8 +621,7 @@ const App = (function () {
     const item = (dataset || []).find((a) => a.slug === slug);
     if (!item) {
       app.innerHTML = `<div class="empty" style="margin-top:60px">Esta peça não está catalogada — ou foi removida do acervo.</div>`;
-      animatePageIn();
-      return;
+        return;
     }
     document.title = `${item.title} — ${pageTitlePrefix} | Murilo Quevedo`;
 
@@ -766,7 +697,6 @@ const App = (function () {
         ${relatedHTML}
       </article>
     `;
-    animatePageIn();
 
     const contentEl = el("#article-content");
     contentEl.innerHTML = html;
@@ -1053,7 +983,6 @@ const App = (function () {
   async function start() {
     initTopButton();
     initNavToggle();
-    initColophon();
     initYear();
 
     // Filtro por tag, delegado — funciona em qualquer cartão, em qualquer página
