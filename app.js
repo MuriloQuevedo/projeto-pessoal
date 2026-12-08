@@ -243,14 +243,14 @@ const App = (function () {
     if (src) {
       return {
         bg: "",
-        html: `<img src="${esc(src)}" alt="Capa de ${esc(item.title)}" loading="lazy" decoding="async">`,
+        html: `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`,
       };
     }
     const idx = Math.abs(hashCode(item.title || "A")) % PLATE_GRADIENTS.length;
     const letter = ((item.title || "?").trim()[0] || "?").toUpperCase();
     return {
       bg: PLATE_GRADIENTS[idx],
-      html: `<span class="specimen-fallback" aria-hidden="true">${esc(letter)}</span>`,
+      html: `<span class="card-fallback" aria-hidden="true">${esc(letter)}</span>`,
     };
   }
 
@@ -398,27 +398,26 @@ const App = (function () {
   // ESPÉCIME (cartão)
   // ==========================================
 
-  function cardTemplate(item, overridePrefix, i = 0) {
-    const prefix = overridePrefix || item.routePrefix;
+  // Cartão da grade. Na página inicial (lista mista) mostra a seção; dentro
+  // de uma seção mostra só o ano. As tags ficam fora do link do cartão.
+  function cardTemplate(item, sectionPrefix) {
+    const prefix = sectionPrefix || item.routePrefix;
     const plate = plateContent(item);
-    const dateStr = item.date ? formatDate(item.date) : "";
-    const meta = [item.author ? esc(item.author) : "", dateStr]
-      .filter(Boolean)
-      .join(" · ");
+    const year = item.date ? new Date(item.date + "T00:00:00").getFullYear() : "";
+    const kicker = sectionPrefix
+      ? formatDate(item.date)
+      : [getCategoryLabel(prefix), year].filter(Boolean).join(" · ");
     return `
-      <article class="specimen" style="--i:${i}">
-        <a class="specimen-link" href="#/${prefix}/${encodeURIComponent(item.slug)}" aria-label="Abrir ${esc(item.title)}">
-          <div class="specimen-plate"${plate.bg ? ` style="background:${plate.bg}"` : ""}>
-            ${plate.html}
-            <span class="specimen-badge">${getCategoryLabel(prefix)}</span>
-          </div>
-          <div class="specimen-body">
-            <p class="specimen-catalog">${catalogCode(item, prefix)}</p>
-            <h3 class="specimen-title">${esc(item.title)}</h3>
-            ${meta ? `<p class="specimen-meta">${meta}</p>` : ""}
+      <article class="card">
+        <a class="card-link" href="#/${prefix}/${encodeURIComponent(item.slug)}">
+          <div class="card-cover"${plate.bg ? ` style="background:${plate.bg}"` : ""}>${plate.html}</div>
+          <div>
+            ${kicker ? `<p class="card-kicker">${kicker}</p>` : ""}
+            <h3 class="card-title">${esc(item.title)}</h3>
+            ${item.author ? `<p class="card-meta">${esc(item.author)}</p>` : ""}
           </div>
         </a>
-        ${(item.tags || []).length ? `<div class="specimen-tags">${tagButtons(item.tags, prefix)}</div>` : ""}
+        ${(item.tags || []).length ? `<div class="card-tags">${tagButtons(item.tags, prefix)}</div>` : ""}
       </article>`;
   }
 
@@ -458,7 +457,7 @@ const App = (function () {
       <div class="toolbar">
         <div class="search-wrap">
           <label class="sr-only" for="qGlobal">Buscar em todos os textos</label>
-          <input id="qGlobal" type="search" placeholder="Buscar por título, autor ou tema" autocomplete="off">
+          <input id="qGlobal" type="search" placeholder="Buscar por título ou tema" autocomplete="off">
           <kbd class="search-key-hint" aria-hidden="true">/</kbd>
         </div>
       </div>
@@ -533,7 +532,7 @@ const App = (function () {
       <div class="toolbar">
         <div class="search-wrap">
           <label class="sr-only" for="q">Buscar em ${title}</label>
-          <input id="q" type="search" placeholder="Buscar por título, autor ou tema" value="${esc(searchParam)}" autocomplete="off">
+          <input id="q" type="search" placeholder="Buscar por título ou tema" value="${esc(searchParam)}" autocomplete="off">
           <kbd class="search-key-hint" aria-hidden="true">/</kbd>
         </div>
         <label class="sr-only" for="sortOrder">Ordenar</label>
@@ -632,7 +631,7 @@ const App = (function () {
         ? `
       <section class="related-section">
         <h3>Peças relacionadas</h3>
-        <div class="grid grid--tight">${relatedItems.map((it, i) => cardTemplate(it, it.routePrefix, i)).join("")}</div>
+        <div class="grid">${relatedItems.map((it, i) => cardTemplate(it)).join("")}</div>
       </section>`
         : "";
 
