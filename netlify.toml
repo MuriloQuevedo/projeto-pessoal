@@ -1,0 +1,6 @@
+# Publicação no Netlify. O site continua estático: o único passo de build
+# gera as páginas de prévia em ler/ com o endereço completo do site
+# (veja scripts/gerar-previas.py). Usa só o Python que já vem no Netlify.
+[build]
+  publish = "."
+  command = "python3 scripts/gerar-previas.py"
