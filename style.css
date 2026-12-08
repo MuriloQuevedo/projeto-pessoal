@@ -1155,3 +1155,143 @@ main {
     font-size: 12pt;
   }
 }
+
+/* ---- DETALHES EDITORIAIS ------------------------------------------------- */
+/* Elementos que dão identidade ao site sem atrapalhar a leitura. */
+
+/* Brilho âmbar suave no topo da página, para o fundo não ficar chapado. */
+body {
+  background:
+    radial-gradient(1200px 520px at 15% -10%, rgba(227, 179, 65, 0.07), transparent 60%),
+    var(--bg);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.brand-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-top: 3px;
+}
+
+.intro-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.intro-title {
+  font-size: clamp(2.2rem, 1.4rem + 3.6vw, 4rem);
+}
+
+/* Destaque do texto mais recente na página inicial */
+.feature {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 18px;
+  align-items: end;
+  margin: 14px 0 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.feature .card-cover {
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 24px 48px -16px rgba(0, 0, 0, 0.7);
+}
+.feature-title {
+  font-family: var(--font-title);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin-top: 8px;
+}
+.feature-new {
+  color: var(--bg);
+  background: var(--accent);
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.feature-cta {
+  display: inline-block;
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent-line);
+  padding-bottom: 2px;
+}
+.feature:hover .feature-title {
+  color: var(--accent);
+}
+@media (min-width: 960px) {
+  .feature {
+    grid-template-columns: 220px 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+}
+
+/* Numeral romano das seções na página inicial */
+.sections-num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  width: 2.2em;
+}
+.sections-name {
+  font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem);
+}
+
+/* Capitular no primeiro parágrafo do texto */
+.content > p:first-of-type::first-letter,
+.content > article > p:first-of-type::first-letter {
+  font-family: var(--font-title);
+  font-style: italic;
+  font-size: 3.4em;
+  float: left;
+  line-height: 0.85;
+  padding: 0.06em 0.08em 0 0;
+  color: var(--accent);
+}
+
+/* Citações em Fraunces itálico, com barra âmbar */
+.content blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1.2rem;
+  font-family: var(--font-title);
+  font-size: 1.25em;
+  line-height: 1.45;
+}
+
+/* "M" que marca o fim do texto */
+.end-mark {
+  text-align: center;
+  margin-top: 2.6em !important;
+  font-family: var(--font-title);
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+.end-mark::before,
+.end-mark::after {
+  content: "";
+  display: inline-block;
+  width: 48px;
+  height: 1px;
+  background: var(--border);
+  vertical-align: middle;
+  margin: 0 14px;
+}

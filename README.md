@@ -16,6 +16,7 @@ Eu queria um lugar meu para guardar o que escrevo depois de terminar uma obra, e
 ## O que o site faz
 
 - **Quatro seções** (Livros, Audiovisual, Jogos e Personagens), cada uma com listagem, busca e ordenação.
+- **Página inicial** com o ensaio mais recente em destaque e os seguintes logo abaixo. Cada texto recebe um número de acervo (Nº 01, Nº 02...) pela ordem de publicação.
 - **Busca** na página inicial e em cada seção, por título, autor ou tag, sem diferenciar maiúsculas nem acentos. A busca fica na URL (`?q=`), então dá para compartilhar o resultado, e tocar numa tag filtra a seção por ela.
 - **Página de leitura** em uma coluna de cerca de 68 caracteres, com sumário gerado a partir dos subtítulos, tempo estimado de leitura, barra de progresso, modo foco e sugestões de "Leia também".
 - **Retomar leitura:** o progresso de cada ensaio fica salvo no `localStorage`, e o site oferece voltar de onde você parou.
@@ -125,7 +126,7 @@ pip install pillow
 python3 scripts/gerar-imagens.py
 ```
 
-Se pular este passo, o site usa a capa original e a prévia geral do site. As páginas de `ler/` são geradas pelo Netlify na publicação.
+O script só cria o que falta ou mudou (título, autor ou capa); para refazer tudo, use `--tudo`. Se pular este passo, o site usa a capa original e a prévia geral do site. As páginas de `ler/` são geradas pelo Netlify na publicação.
 
 ## Publicação
 

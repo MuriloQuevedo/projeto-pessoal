@@ -53,16 +53,18 @@ def site_url():
 
 
 class FirstParagraph(HTMLParser):
-    """Pega o texto do primeiro <p> com conteúdo suficiente para uma descrição."""
+    """Pega o texto do primeiro <p> com conteúdo suficiente para uma descrição.
+    Se ele terminar em dois-pontos, junta o parágrafo seguinte."""
 
     def __init__(self):
         super().__init__()
         self.depth = 0
         self.buf = []
         self.found = ""
+        self.pending = False
 
     def handle_starttag(self, tag, attrs):
-        if tag == "p" and not self.found:
+        if tag == "p" and (not self.found or self.pending):
             self.depth += 1
             self.buf = []
 
@@ -70,8 +72,12 @@ class FirstParagraph(HTMLParser):
         if tag == "p" and self.depth:
             self.depth -= 1
             text = " ".join("".join(self.buf).split())
-            if len(text) >= 60 and not self.found:
+            if self.pending:
+                self.found = f"{self.found} {text}"
+                self.pending = False
+            elif len(text) >= 60 and not self.found:
                 self.found = text
+                self.pending = text.endswith(":")
 
     def handle_data(self, data):
         if self.depth:

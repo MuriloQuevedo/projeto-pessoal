@@ -215,6 +215,10 @@ const App = (function () {
       s.items = lists[i].map((item) => ({ ...item, section: s }));
     });
     ALL_ITEMS = SECTIONS.flatMap((s) => s.items);
+    // Número de catálogo: ordem de publicação (Nº 01 é o texto mais antigo).
+    sortItems(ALL_ITEMS, "old").forEach((item, i) => {
+      item.num = String(i + 1).padStart(2, "0");
+    });
   }
 
   // ==========================================================================
@@ -258,8 +262,8 @@ const App = (function () {
   function cardTemplate(item, { showSection = true } = {}) {
     const s = item.section;
     const kicker = showSection
-      ? [s.singular, yearOf(item.date)].filter(Boolean).join(" · ")
-      : formatDate(item.date);
+      ? [`Nº ${item.num}`, s.singular].join(" · ")
+      : [`Nº ${item.num}`, formatDate(item.date)].join(" · ");
     return `
       <article class="card">
         <a class="card-link" href="#/${s.detail}/${encodeURIComponent(item.slug)}">
@@ -272,6 +276,20 @@ const App = (function () {
         </a>
         ${(item.tags || []).length ? `<div class="card-tags">${tagButtons(item)}</div>` : ""}
       </article>`;
+  }
+
+  function featureTemplate(item) {
+    const s = item.section;
+    return `
+      <a class="feature" href="#/${s.detail}/${encodeURIComponent(item.slug)}">
+        ${cardCover(item)}
+        <div class="feature-body">
+          <p class="card-kicker"><span class="feature-new">Novo</span> Nº ${item.num} · ${s.singular}</p>
+          <h3 class="feature-title">${esc(item.title)}</h3>
+          ${item.author ? `<p class="card-meta">${esc(item.author)}</p>` : ""}
+          <span class="feature-cta">Ler o ensaio →</span>
+        </div>
+      </a>`;
   }
 
   function emptyMessage(query) {
@@ -295,8 +313,9 @@ const App = (function () {
     document.title = "Murilo Quevedo — Gabinete de Análises";
 
     const sectionLinks = SECTIONS.map(
-      (s) => `
+      (s, i) => `
         <a href="#/${s.list}">
+          <span class="sections-num">${["I", "II", "III", "IV"][i]}</span>
           <span class="sections-name">${s.label}</span>
           <span class="sections-count">${plural(s.items.length, "texto", "textos")}</span>
           <span class="sections-arrow" aria-hidden="true">→</span>
@@ -305,8 +324,9 @@ const App = (function () {
 
     app.innerHTML = `
       <section class="intro">
-        <h1 class="intro-title">Ensaios sobre livros, filmes, jogos e <em>personagens.</em></h1>
-        <p class="intro-lede">Escritos por Murilo Quevedo, sobre as obras que continuam comigo depois do fim.</p>
+        <p class="intro-kicker">${plural(ALL_ITEMS.length, "ensaio", "ensaios")} · desde ${yearOf(sortItems(ALL_ITEMS, "old")[0].date)}</p>
+        <h1 class="intro-title">Onde as obras continuam sendo lidas <em>depois de fechadas.</em></h1>
+        <p class="intro-lede">Ensaios de Murilo Quevedo sobre livros, filmes, jogos e os personagens que insistem em ficar.</p>
       </section>
       <div class="toolbar">${searchField("qGlobal", "Buscar em todos os textos", "Buscar por título ou tema")}</div>
       <section aria-labelledby="recentLbl">
@@ -314,6 +334,7 @@ const App = (function () {
           <h2 class="section-label" id="recentLbl">Mais recentes</h2>
           <p class="result-count" id="globalCount" aria-live="polite"></p>
         </div>
+        <div id="featureGlobal"></div>
         <div id="gridGlobal" class="grid"></div>
         <div id="emptyGlobal" class="empty hidden"></div>
       </section>
@@ -328,13 +349,16 @@ const App = (function () {
     const empty = el("#emptyGlobal");
     const label = el("#recentLbl");
     const count = el("#globalCount");
-    const recents = sortItems(ALL_ITEMS, "new").slice(0, 8);
+    const recents = sortItems(ALL_ITEMS, "new").slice(0, 7);
+    const feature = el("#featureGlobal");
     const cards = (list) => list.map((item) => cardTemplate(item)).join("");
 
     function search() {
       const q = input.value.trim();
       const results = q ? sortItems(ALL_ITEMS.filter((a) => matches(a, q)), "new") : recents;
-      grid.innerHTML = cards(results);
+      // Sem busca, o texto mais recente ganha destaque.
+      feature.innerHTML = q ? "" : featureTemplate(recents[0]);
+      grid.innerHTML = cards(q ? results : results.slice(1));
       label.textContent = q ? "Resultados" : "Mais recentes";
       count.textContent = q ? plural(results.length, "texto", "textos") : "";
       empty.innerHTML = emptyMessage(q);
@@ -364,6 +388,7 @@ const App = (function () {
 
     app.innerHTML = `
       <header class="list-header">
+        <p class="intro-kicker">Seção ${["I", "II", "III", "IV"][SECTIONS.indexOf(section)]} · ${plural(list.length, "ensaio", "ensaios")}</p>
         <h1 class="list-title">${section.label}</h1>
         <p class="list-lede">${section.subtitle}</p>
       </header>
@@ -688,7 +713,7 @@ const App = (function () {
         </div>
         <header class="essay-header">
           ${item.cover ? `<figure class="essay-cover">${coverImg(item.cover, "eager")}</figure>` : ""}
-          <p class="essay-kicker"><a href="#/${section.list}">${section.singular}</a></p>
+          <p class="essay-kicker">Nº ${item.num} · <a href="#/${section.list}">${section.singular}</a></p>
           <h1 class="essay-title">${esc(item.title)}</h1>
           ${item.author ? `<p class="essay-author">${esc(item.author)}</p>` : ""}
           <p class="essay-meta">${meta}</p>
@@ -718,6 +743,7 @@ const App = (function () {
 
     const contentEl = el("#article-content");
     contentEl.innerHTML = html;
+    contentEl.insertAdjacentHTML("beforeend", `<p class="end-mark" aria-hidden="true">M</p>`);
     initLightbox(contentEl);
     buildToc(contentEl);
     addHeadingAnchors(contentEl);
