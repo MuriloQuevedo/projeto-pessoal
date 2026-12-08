@@ -5,7 +5,7 @@
       "title": "A Corrida dos 100 Metros",
       "author": "Animação",
       "date": "2026-03-12",
-      "cover": "imagens/100-metros.png",
+      "cover": "imagens/100-metros.webp",
       "tags": ["esporte", "psicológico", "existencial", "drama"]
     },
     {
@@ -13,7 +13,7 @@
       "title": "Perfect Blue",
       "author": "Satoshi Kon",
       "date": "2026-04-21",
-      "cover": "imagens/perfect-blue.png",
+      "cover": "imagens/perfect-blue.webp",
       "tags": ["anime", "thriller psicológico", "identidade", "indústria"]
     }
   ]

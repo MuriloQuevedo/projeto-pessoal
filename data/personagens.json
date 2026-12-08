@@ -5,7 +5,7 @@
       "title": "Ciclope: O olhar que nunca descansa",
       "author": "X-Men",
       "date": "2025-11-05",
-      "cover": "imagens/ciclope.png",
+      "cover": "imagens/ciclope.webp",
       "tags": ["liderança", "controle", "dever"]
     },
     {
@@ -13,7 +13,7 @@
       "title": "Iroh: As Lições do Homem Que Escolheu Não Ser Um Monstro",
       "author": "Avatar: A Lenda de Aang",
       "date": "2025-11-05",
-      "cover": "imagens/iroh.png",
+      "cover": "imagens/iroh.webp",
       "tags": ["sabedoria", "redenção", "empatia"]
     },
     {
@@ -21,7 +21,7 @@
       "title": "Levi Ackerman: O Peso da Decisão e a Tragédia da Consciência Racional",
       "author": "Attack on Titan",
       "date": "2025-11-07",
-      "cover": "imagens/levi.png",
+      "cover": "imagens/levi.webp",
       "tags": ["liderança", "tragédia", "razão", "trauma"]
   },
   {
@@ -29,7 +29,7 @@
     "title": "Eren Yeager: A Distorção do Herói e o Autoengano do Sacrifício",
     "author": "Attack on Titan",
     "date": "2025-11-07",
-    "cover": "imagens/eren.png",
+    "cover": "imagens/eren.webp",
     "tags": ["liberdade", "dissonancia", "trauma", "determinismo"]
   },
     {
@@ -37,7 +37,7 @@
       "title": "Magneto: O Ódio que Nasce da Memória",
       "author": "X-Men",
       "date": "2025-11-05",
-      "cover": "imagens/magneto.png",
+      "cover": "imagens/magneto.webp",
       "tags": ["trauma", "ideologia", "sobrevivência"]
     },
     {
@@ -45,7 +45,7 @@
       "title": "Madara Uchiha: O Controle como Maldição e a Obsessão pelo Mundo Ideal",
       "author": "Naruto",
       "date": "2025-11-05",
-      "cover": "imagens/madara.png",
+      "cover": "imagens/madara.webp",
       "tags": ["poder", "utopia", "obsessão"]
     },
     {
@@ -53,7 +53,7 @@
       "title": "Nagato (Pain): A Dor como Caminho para o Sentido",
       "author": "Naruto Shippuden",
       "date": "2025-11-05",
-      "cover": "imagens/pain.png",
+      "cover": "imagens/pain.webp",
       "tags": ["dor", "sentido", "guerra"]
     },
     {
@@ -61,7 +61,7 @@
       "title": "Korra e a Maldição da Expectativa",
       "author": "A Lenda de Korra",
       "date": "2025-11-07",
-      "cover": "imagens/korra.png",
+      "cover": "imagens/korra.webp",
       "tags": [
         "avatar",
         "identidade",
@@ -75,7 +75,7 @@
       "title": "Satoru Gojo: A Solidão do Infinito",
       "author": "Jujutsu Kaisen",
       "date": "2025-11-05",
-      "cover": "imagens/gojo.png",
+      "cover": "imagens/gojo.webp",
       "tags": ["solidão", "poder", "responsabilidade"]
     },
     {
@@ -83,7 +83,7 @@
       "title": "Suguru Geto: O Nojo como Ruptura com a Humanidade",
       "author": "Jujutsu Kaisen",
       "date": "2025-11-05",
-      "cover": "imagens/geto.png",
+      "cover": "imagens/geto.webp",
       "tags": ["niilismo", "ruptura", "ética"]
     },
     {
@@ -91,7 +91,7 @@
       "title": "Ultron: O Reflexo que Nos Condena",
       "author": "Vingadores / Marvel",
       "date": "2025-11-05",
-      "cover": "imagens/ultron.png",
+      "cover": "imagens/ultron.webp",
       "tags": ["espelho", "ia", "extinção"]
     },
     {
@@ -99,7 +99,7 @@
       "title": "Zuko: O Apego a Quem Nos Machuca",
       "author": "Avatar: A Lenda de Aang",
       "date": "2025-11-05",
-      "cover": "imagens/zuko.png",
+      "cover": "imagens/zuko.webp",
       "tags": ["apego", "identidade", "redenção"]
     },
     {
@@ -107,7 +107,7 @@
       "title": "Yuji Itadori: O Peso de Viver para Morrer",
       "author": "Jujutsu Kaisen",
       "date": "2025-11-07",
-     "cover": "imagens/yuji.png",
+     "cover": "imagens/yuji.webp",
       "tags": ["culpa-do-sobrevivente", "empatia", "depressao-funcional", "irmandade"]
     }
   ]
