@@ -13,11 +13,15 @@ O que é gerado:
                             quando o link é compartilhado
   imagens/og-default.jpg    prévia do site (página inicial e Sobre)
 
-Só refaz o que estiver desatualizado. Use --tudo para refazer tudo.
+Só gera o que falta ou mudou: capas reduzidas que ainda não existem e
+prévias cujo título, autor, seção ou capa mudaram (o registro fica em
+imagens/og/manifest.json). Se trocar uma capa mantendo o mesmo nome de
+arquivo, ou quiser refazer tudo, use --tudo.
 As fontes são baixadas do Google Fonts na primeira execução e ficam em
 scripts/.fontes/ (ignorada pelo git).
 """
 
+import hashlib
 import json
 import re
 import sys
@@ -87,10 +91,6 @@ def load_items():
     return items
 
 
-def is_stale(src, dest):
-    return FORCE or not dest.exists() or dest.stat().st_mtime < src.stat().st_mtime
-
-
 def open_rgb(path):
     im = Image.open(path)
     im = ImageOps.exif_transpose(im)
@@ -100,7 +100,8 @@ def open_rgb(path):
 def make_thumb(cover):
     src = ROOT / cover
     dest = ROOT / "imagens" / "min" / (src.stem + ".webp")
-    if not src.exists() or not is_stale(src, dest):
+    # Data de modificação não serve aqui: o git a muda a cada clone.
+    if not src.exists() or (dest.exists() and not FORCE):
         return False
     dest.parent.mkdir(exist_ok=True)
     im = open_rgb(src)
@@ -145,16 +146,25 @@ def fit_title(draw, text, max_w, max_h, sizes=(76, 68, 60, 54, 48, 42)):
     return fnt, lines, line_h
 
 
-def make_og(item):
+MANIFEST = ROOT / "imagens" / "og" / "manifest.json"
+
+
+def og_signature(item):
+    """Resumo do que aparece na prévia; se mudar, a imagem é refeita."""
+    src = ROOT / item["cover"] if item.get("cover") else None
+    cover_size = src.stat().st_size if src and src.exists() else 0
+    parts = [item["title"], item.get("author", ""), item["label"], item.get("cover", ""), cover_size]
+    return hashlib.sha1(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+def make_og(item, manifest):
     src = ROOT / item["cover"] if item.get("cover") else None
     dest = ROOT / "imagens" / "og" / f"{item['slug']}.jpg"
-    data_file = ROOT / "data"
-    newest = max(
-        [p.stat().st_mtime for p in data_file.glob("*.json")]
-        + ([src.stat().st_mtime] if src and src.exists() else [])
-    )
-    if dest.exists() and not FORCE and dest.stat().st_mtime >= newest:
+    sig = og_signature(item)
+    # Imagem que já existe sem registro (gerada antes do manifesto) é aceita como está.
+    if dest.exists() and not FORCE and manifest.setdefault(item["slug"], sig) == sig:
         return False
+    manifest[item["slug"]] = sig
     dest.parent.mkdir(exist_ok=True)
 
     W, H = OG_SIZE
@@ -241,7 +251,9 @@ FORCE = "--tudo" in sys.argv
 def main():
     items = load_items()
     thumbs = sum(make_thumb(it["cover"]) for it in items if it.get("cover"))
-    ogs = sum(make_og(it) for it in items)
+    manifest = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.exists() else {}
+    ogs = sum(make_og(it, manifest) for it in items)
+    MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent=2, ensure_ascii=False) + "\n", "utf-8")
     default = make_og_default(items)
     print(f"Capas reduzidas: {thumbs} | Prévias de texto: {ogs} | Prévia do site: {'sim' if default else 'já existia'}")
 
