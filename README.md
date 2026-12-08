@@ -4,7 +4,10 @@ Site pessoal onde publico ensaios sobre livros, filmes, jogos e personagens. É 
 
 **Acesse:** https://muriloquevedo.netlify.app
 
-![Página inicial do Gabinete de Análises](docs/inicio.webp)
+| Celular | Computador |
+| --- | --- |
+| ![Página inicial no celular](docs/inicio-celular.jpg) | ![Página inicial no computador](docs/inicio-computador.jpg) |
+| ![Página de um texto no celular](docs/texto-celular.jpg) | ![Página de um texto no computador](docs/texto-computador.jpg) |
 
 ## Por que fiz
 
@@ -12,23 +15,19 @@ Eu queria um lugar meu para guardar o que escrevo depois de terminar uma obra, e
 
 ## O que o site faz
 
-- **Quatro seções** (livros, audiovisual, jogos e personagens), cada uma com listagem, busca e ordenação.
-- **Busca global** na página inicial, por título, autor ou tag. A busca fica na URL (`?q=`), então dá para compartilhar o resultado.
-- **Página de leitura** com sumário gerado a partir dos subtítulos, tempo estimado de leitura, barra de progresso e modo foco.
+- **Quatro seções** (Livros, Audiovisual, Jogos e Personagens), cada uma com listagem, busca e ordenação.
+- **Busca** na página inicial e em cada seção, por título, autor ou tag, sem diferenciar maiúsculas nem acentos. A busca fica na URL (`?q=`), então dá para compartilhar o resultado, e tocar numa tag filtra a seção por ela.
+- **Página de leitura** em uma coluna de cerca de 68 caracteres, com sumário gerado a partir dos subtítulos, tempo estimado de leitura, barra de progresso, modo foco e sugestões de "Leia também".
 - **Retomar leitura:** o progresso de cada ensaio fica salvo no `localStorage`, e o site oferece voltar de onde você parou.
-- **Compartilhar:** link direto para uma seção do texto e cópia de trechos selecionados.
-- **Acessibilidade:** link para pular a navegação, navegação por teclado, `aria-live` na área principal e respeito a `prefers-reduced-motion`.
-
-| Listagem | Leitura |
-| --- | --- |
-| ![Listagem de personagens com busca e ordenação](docs/personagens.webp) | ![Página de leitura de uma análise](docs/analise.webp) |
+- **Compartilhar:** botão que abre a folha de compartilhamento do celular, link direto para cada subtítulo e compartilhamento de trechos selecionados. Cada texto tem uma prévia própria (título, descrição e imagem) no WhatsApp e no Instagram.
+- **Acessibilidade:** link para pular a navegação, navegação por teclado, foco levado ao título a cada troca de página, `aria-current` na navegação e respeito a `prefers-reduced-motion`.
 
 ## Como funciona
 
 ```text
 index.html  ──>  app.js
                   │
-                  ├─ loadData()   busca os 4 JSON em data/ e junta tudo em um índice
+                  ├─ loadData()   busca os 4 JSON em data/ em paralelo e junta tudo em um índice
                   ├─ router()     lê location.hash (#/livros, #/analise/o-alienista...)
                   │                e decide qual tela renderizar
                   ├─ renderHome() / renderList() / renderDetail()
@@ -37,9 +36,35 @@ index.html  ──>  app.js
 ```
 
 - **Roteamento por hash.** Como o site é hospedado só com arquivos estáticos, usei rotas no formato `#/secao/slug`. Assim o servidor sempre entrega o mesmo `index.html` e o JavaScript decide o que mostrar, sem precisar de configuração no servidor.
+- **Uma tabela de seções.** No começo do `app.js`, cada seção tem rota, pasta, chave do JSON e rótulos. Para criar uma seção nova basta acrescentar uma entrada ali, o JSON e a pasta.
 - **Dados separados da apresentação.** Cada seção tem um JSON com os metadados (`title`, `author`, `date`, `cover`, `tags`, `slug`). O texto do ensaio fica em um HTML à parte, carregado só quando a página é aberta.
 - **Segurança básica.** Todo dado vindo do JSON passa pela função `esc()` antes de entrar no HTML, para evitar que um título com `<` ou aspas quebre a página.
-- **Visual.** CSS puro com variáveis (`:root`) para cores, tipografia e espaçamento. A paleta atual é tinta (`#14120e`), papel (`#ece3d0`) e latão (`#b08d46`).
+
+### Visual
+
+O layout é desenhado primeiro para o celular (375 px de largura), já que a maioria das visitas chega pelo link do Instagram, e se adapta a telas maiores: a grade de capas tem 2 colunas no celular, 3 no tablet e 4 no computador. Cores, fontes e medidas ficam nas variáveis do `:root` em `style.css`. A paleta é "grafite e âmbar", a mesma do meu perfil do GitHub:
+
+| Variável | Cor | Uso |
+| --- | --- | --- |
+| `--bg` | `#0d1117` | fundo |
+| `--surface` | `#161b22` | campos, caixas e sumário |
+| `--border` | `#30363d` | bordas e divisórias |
+| `--text` | `#e6edf3` | texto principal |
+| `--text-dim` | `#8b949e` | texto secundário |
+| `--text-faint` | `#6e7681` | legendas, datas e rótulos |
+| `--accent` | `#e3b341` | destaque âmbar, usado pouco: links, palavra em destaque, barra de progresso |
+
+Fontes (Google Fonts): **Fraunces** nos títulos, **Newsreader** no texto dos ensaios e **JetBrains Mono** em rótulos, datas e tags.
+
+### Prévia dos links
+
+Os robôs que montam a prévia de um link (WhatsApp, Instagram, Facebook) ignoram tudo depois do `#`, então sem ajuda todo link mostraria a prévia da página inicial. Por isso existe a pasta `ler/`: uma página leve por texto, com título, descrição e imagem próprios, que redireciona o leitor para o ensaio. O botão "Compartilhar" usa esses links (`/ler/<slug>.html`).
+
+- `scripts/gerar-previas.py` cria as páginas de `ler/`. Usa só a biblioteca padrão do Python.
+- O `netlify.toml` roda esse script a cada publicação com o endereço do site (variável `URL` do Netlify), porque o WhatsApp exige endereços completos para mostrar a imagem.
+- As imagens de prévia têm 1200×630 px: `imagens/og/<slug>.jpg` para cada texto e `imagens/og-default.jpg` para o site. São geradas por `scripts/gerar-imagens.py`.
+
+Para conferir depois de publicar, cole o link numa conversa do WhatsApp ou use o [depurador de compartilhamento da Meta](https://developers.facebook.com/tools/debug/), que também atualiza o cache do Instagram e do Facebook.
 
 ### Estrutura de pastas
 
@@ -55,6 +80,11 @@ index.html  ──>  app.js
 ├── jogos/              ensaios de jogos
 ├── personagens/        ensaios de personagens
 ├── imagens/            capas em WebP
+│   ├── min/            capas reduzidas para a grade (geradas)
+│   └── og/             imagens de prévia de cada texto (geradas)
+├── ler/                páginas de prévia de cada texto (geradas)
+├── scripts/            geradores de imagens e de prévias
+├── netlify.toml        configuração de publicação
 └── docs/               capturas de tela deste README
 ```
 
@@ -73,8 +103,8 @@ Também funciona com a extensão Live Server do VS Code.
 
 ## Como adicionar um ensaio
 
-1. Copie `analises/_template.html` para a pasta da seção, com o nome do slug (por exemplo, `analises/dom-casmurro.html`), e escreva o texto.
-2. Coloque a capa em `imagens/` (de preferência em WebP, com até 1200 px de largura).
+1. Copie `analises/_template.html` para a pasta da seção, com o nome do slug (por exemplo, `analises/dom-casmurro.html`), e escreva o texto. Apague o `<h1>` do modelo, porque a página já mostra o título, e use `<h2>` para os subtítulos: eles formam o sumário.
+2. Coloque a capa em `imagens/` (de preferência em WebP, em pé, na proporção 3:4).
 3. Registre a obra no JSON da seção:
 
 ```json
@@ -88,17 +118,24 @@ Também funciona com a extensão Live Server do VS Code.
 }
 ```
 
+4. Gere a capa reduzida e a imagem de prévia. Precisa do Pillow só na sua máquina, não no site:
+
+```bash
+pip install pillow
+python3 scripts/gerar-imagens.py
+```
+
+Se pular este passo, o site usa a capa original e a prévia geral do site. As páginas de `ler/` são geradas pelo Netlify na publicação.
+
 ## Publicação
 
-O site é publicado pelo Netlify a partir do branch `principal`. Cada push atualiza o site em poucos minutos, e cada pull request ganha uma prévia própria.
+O site é publicado pelo Netlify a partir do branch `principal`. Cada push atualiza o site em poucos minutos, e cada pull request ganha uma prévia própria. O único passo de build é o `scripts/gerar-previas.py` (veja `netlify.toml`).
 
 ## Limitações e próximos passos
 
-- Os quatro JSON são carregados um depois do outro. Dá para carregar em paralelo com `Promise.all`.
-- O `fetch` adiciona `?ts=` com o horário para evitar cache. Isso garante dados novos, mas faz o navegador baixar tudo de novo a cada visita.
-- As capas passaram de 38 MB em PNG para cerca de 2 MB em WebP. O próximo passo é carregar as imagens sob demanda (`loading="lazy"`) e gerar tamanhos diferentes para celular.
-- Como o conteúdo é montado por JavaScript, os mecanismos de busca enxergam pouco do texto. Gerar páginas estáticas no momento da publicação resolveria isso.
-- Não há testes automatizados. Um primeiro passo seria testar o roteador e a busca.
+- Como o conteúdo é montado por JavaScript, os mecanismos de busca enxergam pouco do texto. As páginas de `ler/` já têm título e descrição; o próximo passo seria colocar o texto inteiro nelas no momento da publicação.
+- As imagens de `imagens/min/` e `imagens/og/` precisam ser geradas na máquina, porque o Netlify não tem o Pillow instalado por padrão.
+- Não há testes automatizados no repositório. Um primeiro passo seria testar o roteador e a busca.
 
 ## Como foi feito
 

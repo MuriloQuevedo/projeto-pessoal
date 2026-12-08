@@ -1,3 +1,6 @@
 .DS_Store
 .vscode/
 node_modules/
+__pycache__/
+# fontes baixadas por scripts/gerar-imagens.py
+scripts/.fontes/
