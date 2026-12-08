@@ -23,6 +23,7 @@ const App = (function () {
   let quoteCleanup = null;
   let quoteTooltipEl = null;
   let internalNavCount = 0;
+  const scrollMemory = {};
 
   const el = (sel) => document.querySelector(sel);
   const app = el("#app");
@@ -43,6 +44,19 @@ const App = (function () {
           "'": "&#39;",
         })[c],
     );
+  }
+
+  // Rota atual sem os parâmetros (?q=, ?section=), usada como chave da rolagem.
+  function routeKey() {
+    return location.hash.split("?")[0] || "#/";
+  }
+
+  // Leva o foco ao título da nova página, para leitores de tela anunciarem a troca.
+  function focusPageTitle() {
+    const h1 = app.querySelector("h1");
+    if (!h1) return;
+    h1.setAttribute("tabindex", "-1");
+    h1.focus({ preventScroll: true });
   }
 
   function scrollTop() {
@@ -261,6 +275,24 @@ const App = (function () {
     return arr;
   }
 
+  // Busca sem diferenciar maiúsculas nem acentos ("alienacao" encontra "alienação").
+  function normalize(str) {
+    return String(str ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  }
+
+  function matches(item, query) {
+    const haystack = normalize(
+      `${item.title} ${item.author || ""} ${(item.tags || []).join(" ")}`,
+    );
+    return normalize(query)
+      .split(/\s+/)
+      .filter(Boolean)
+      .every((word) => haystack.includes(word));
+  }
+
   function getCategoryLabel(prefix) {
     return (
       {
@@ -297,22 +329,6 @@ const App = (function () {
   // ==========================================
   // CABEÇALHO / RODAPÉ / NAVEGAÇÃO
   // ==========================================
-
-  function initNavToggle() {
-    const toggle = document.getElementById("navToggle");
-    const nav = document.getElementById("siteNav");
-    if (!toggle || !nav) return;
-    toggle.addEventListener("click", () => {
-      const open = nav.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", String(open));
-    });
-    nav.querySelectorAll("a").forEach((a) =>
-      a.addEventListener("click", () => {
-        nav.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
-      }),
-    );
-  }
 
   function updateNavActive() {
     const links = document.querySelectorAll(".nav a");
@@ -410,153 +426,126 @@ const App = (function () {
   // PÁGINAS
   // ==========================================
 
+  const SECTIONS = [
+    { route: "livros", label: "Livros", list: () => BOOKS },
+    { route: "audiovisual", label: "Audiovisual", list: () => AV },
+    { route: "jogos", label: "Jogos", list: () => GAMES },
+    { route: "personagens", label: "Personagens", list: () => CHARS },
+  ];
+
+  function plural(n, one, many) {
+    return `${n} ${n === 1 ? one : many}`;
+  }
+
   function renderHome() {
     clearOverlays();
     document.title = "Murilo Quevedo — Gabinete de Análises";
 
-    const cabinets = [
-      {
-        n: BOOKS.length,
-        room: "Herbário",
-        label: "Livros",
-        route: "livros",
-        idx: "I",
-        cat: "var(--accent)",
-      },
-      {
-        n: AV.length,
-        room: "Lanterna Mágica",
-        label: "Audiovisual",
-        route: "audiovisual",
-        idx: "II",
-        cat: "var(--accent)",
-      },
-      {
-        n: GAMES.length,
-        room: "Gabinete de Autômatos",
-        label: "Jogos",
-        route: "jogos",
-        idx: "III",
-        cat: "var(--accent)",
-      },
-      {
-        n: CHARS.length,
-        room: "Galeria de Retratos",
-        label: "Personagens",
-        route: "personagens",
-        idx: "IV",
-        cat: "var(--accent)",
-      },
-    ];
-    const cabinetsHTML = cabinets
-      .map(
-        (c) => `
-      <a class="cabinet-door" href="#/${c.route}" style="--cat:${c.cat}">
-        <span class="cabinet-index">${c.idx}</span>
-        <span class="cabinet-name">${c.room}</span>
-        <span class="cabinet-desc">${c.label}</span>
-        <span class="cabinet-count">${c.n} peça${c.n === 1 ? "" : "s"}</span>
-      </a>`,
-      )
-      .join("");
+    const sectionsHTML = SECTIONS.map(
+      (sec) => `
+        <a href="#/${sec.route}">
+          <span class="sections-name">${sec.label}</span>
+          <span class="sections-count">${plural(sec.list().length, "texto", "textos")}</span>
+          <span class="sections-arrow" aria-hidden="true">→</span>
+        </a>`,
+    ).join("");
 
     app.innerHTML = `
-      <section class="atrium">
-        <p class="kicker">Gabinete de Análises</p>
-        <h1 class="atrium-title">Onde as obras continuam sendo lidas <em>depois de fechadas.</em></h1>
-        <p class="atrium-lede">Ensaios sobre livros, cinema, jogos e os personagens que insistem em ficar. Assinados por Murilo Quevedo.</p>
+      <section class="intro">
+        <h1 class="intro-title">Ensaios sobre livros, filmes, jogos e <em>personagens.</em></h1>
+        <p class="intro-lede">Escritos por Murilo Quevedo, sobre as obras que continuam comigo depois do fim.</p>
       </section>
-      <nav class="cabinets" aria-label="Coleções do acervo">${cabinetsHTML}</nav>
-      <section class="ledger" aria-labelledby="ledgerLbl">
-        <p class="section-label" id="ledgerLbl">Últimas peças catalogadas</p>
-        <div class="toolbar">
-          <div class="search-wrap">
-            <input id="qGlobal" type="search" placeholder="Buscar em todo o acervo…" aria-label="Busca global">
-            <kbd class="search-key-hint" aria-hidden="true">/</kbd>
-          </div>
-          <button id="btnGlobal" class="btn btn-primary" type="button">Buscar</button>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <label class="sr-only" for="qGlobal">Buscar em todos os textos</label>
+          <input id="qGlobal" type="search" placeholder="Buscar por título, autor ou tema" autocomplete="off">
+          <kbd class="search-key-hint" aria-hidden="true">/</kbd>
         </div>
-        <section id="gridGlobal" class="grid" aria-live="polite"></section>
+      </div>
+      <section aria-labelledby="recentLbl">
+        <div class="section-head">
+          <h2 class="section-label" id="recentLbl">Mais recentes</h2>
+          <p class="result-count" id="globalCount" aria-live="polite"></p>
+        </div>
+        <div id="gridGlobal" class="grid"></div>
         <div id="vazioGlobal" class="empty hidden"></div>
       </section>
+      <nav aria-labelledby="sectionsLbl">
+        <h2 class="section-label" id="sectionsLbl">Seções</h2>
+        <div class="sections">${sectionsHTML}</div>
+      </nav>
     `;
 
     const input = el("#qGlobal");
-    const btn = el("#btnGlobal");
     const grid = el("#gridGlobal");
     const vazio = el("#vazioGlobal");
-    const lbl = el("#ledgerLbl");
+    const lbl = el("#recentLbl");
+    const count = el("#globalCount");
     const recents = sortItems(ALL_ITEMS, "new").slice(0, 8);
-    grid.innerHTML = recents
-      .map((item, i) => cardTemplate(item, null, i))
-      .join("");
+    const cards = (list) => list.map((item) => cardTemplate(item)).join("");
+    grid.innerHTML = cards(recents);
 
     function doGlobalSearch() {
-      const q = input.value.toLowerCase().trim();
+      const q = input.value.trim();
+      vazio.classList.add("hidden");
       if (!q) {
-        setGrid(grid, recents.map((item, i) => cardTemplate(item, null, i)).join(""),
-        );
-        vazio.classList.add("hidden");
-        lbl.textContent = "Últimas peças catalogadas";
+        setGrid(grid, cards(recents));
+        lbl.textContent = "Mais recentes";
+        count.textContent = "";
         return;
       }
-      const filtered = ALL_ITEMS.filter((a) =>
-        `${a.title} ${a.author || ""} ${(a.tags || []).join(" ")}`
-          .toLowerCase()
-          .includes(q),
-      );
-      if (filtered.length > 0) {
-        setGrid(grid, filtered.map((item, i) => cardTemplate(item, null, i)).join(""),
-        );
-        vazio.classList.add("hidden");
-        lbl.textContent = `${filtered.length} resultado${filtered.length !== 1 ? "s" : ""}`;
-      } else {
-        grid.innerHTML = "";
-        vazio.innerHTML = `Nada catalogado para "<strong>${esc(q)}</strong>".`;
+      const filtered = sortItems(ALL_ITEMS.filter((a) => matches(a, q)), "new");
+      lbl.textContent = "Resultados";
+      count.textContent = plural(filtered.length, "texto", "textos");
+      setGrid(grid, cards(filtered));
+      if (!filtered.length) {
+        vazio.innerHTML = `Nenhum texto encontrado para “<strong>${esc(q)}</strong>”.`;
         vazio.classList.remove("hidden");
-        lbl.textContent = "Sem resultados";
       }
     }
 
     let debounceTmr;
     input.addEventListener("input", () => {
       clearTimeout(debounceTmr);
-      debounceTmr = setTimeout(doGlobalSearch, 300);
+      debounceTmr = setTimeout(doGlobalSearch, 200);
     });
-    input.addEventListener("keyup", (e) => {
-      if (e.key === "Enter") doGlobalSearch();
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        clearTimeout(debounceTmr);
+        doGlobalSearch();
+      }
     });
-    btn.addEventListener("click", doGlobalSearch);
-    scrollTop();
   }
 
   function renderList(list, options) {
     clearOverlays();
-    const { title, room, subtitle, routePrefix, notice } = options;
+    const { title, subtitle, routePrefix, notice } = options;
     document.title = `${title} — Murilo Quevedo`;
     const searchParam =
       new URLSearchParams(location.hash.split("?")[1] || "").get("q") || "";
 
     app.innerHTML = `
-      <section class="sala-header">
-        <p class="kicker">${title} <span class="count" id="item-count">· ${list.length} peça${list.length === 1 ? "" : "s"}</span></p>
-        <h1 class="sala-title">${room}</h1>
-        <p class="sala-lede">${subtitle}</p>
-      </section>
-      ${notice ? `<p class="curatorial-note"><span class="note-label">Nota curatorial</span>${notice}</p>` : ""}
+      <header class="list-header">
+        <h1 class="list-title">${title}</h1>
+        <p class="list-lede">${subtitle}</p>
+      </header>
+      ${notice ? `<p class="note">${notice}</p>` : ""}
       <div class="toolbar">
         <div class="search-wrap">
-          <input id="q" type="search" placeholder="Buscar título, autor ou tag…" value="${esc(searchParam)}" aria-label="Buscar nesta sala">
+          <label class="sr-only" for="q">Buscar em ${title}</label>
+          <input id="q" type="search" placeholder="Buscar por título, autor ou tema" value="${esc(searchParam)}" autocomplete="off">
           <kbd class="search-key-hint" aria-hidden="true">/</kbd>
         </div>
-        <select id="sortOrder" aria-label="Ordenar">
+        <label class="sr-only" for="sortOrder">Ordenar</label>
+        <select id="sortOrder">
           <option value="new" selected>Mais recentes</option>
-          <option value="old">Mais antigas</option>
+          <option value="old">Mais antigos</option>
           <option value="az">A–Z</option>
           <option value="za">Z–A</option>
         </select>
       </div>
-      <section id="grid" class="grid" aria-live="polite"></section>
+      <p class="result-count" id="item-count" aria-live="polite"></p>
+      <div id="grid" class="grid"></div>
       <div id="vazio" class="empty hidden"></div>
     `;
 
@@ -567,33 +556,25 @@ const App = (function () {
     const countEl = el("#item-count");
 
     function applyFilter() {
-      const q = (input.value || "").toLowerCase().trim();
-      const method = sortSel.value;
-      let filtered = list.filter((a) =>
-        `${a.title} ${a.author || ""} ${(a.tags || []).join(" ")}`
-          .toLowerCase()
-          .includes(q),
+      const q = (input.value || "").trim();
+      const filtered = sortItems(
+        list.filter((a) => matches(a, q)),
+        sortSel.value,
       );
-      filtered = sortItems(filtered, method);
       countEl.textContent = q
-        ? `· ${filtered.length} de ${list.length}`
-        : `· ${list.length} peça${list.length === 1 ? "" : "s"}`;
-      if (filtered.length > 0) {
-        setGrid(grid, filtered
-            .map((item, i) => cardTemplate(item, routePrefix, i))
-            .join(""),
-        );
+        ? `${filtered.length} de ${plural(list.length, "texto", "textos")}`
+        : plural(list.length, "texto", "textos");
+      setGrid(
+        grid,
+        filtered.map((item) => cardTemplate(item, routePrefix)).join(""),
+      );
+      if (filtered.length) {
         vazio.classList.add("hidden");
       } else {
-        grid.innerHTML = "";
-        const shuffled = [...list].sort(() => 0.5 - Math.random()).slice(0, 3);
-        const suggHTML =
-          shuffled.length > 0
-            ? `<p style="margin-top:20px">Talvez você goste destas peças:</p><div class="grid grid--tight">${shuffled.map((it, i) => cardTemplate(it, routePrefix, i)).join("")}</div>`
-            : "";
-        vazio.innerHTML = `Nada catalogado para "<strong>${esc(q)}</strong>". ${suggHTML}`;
+        vazio.innerHTML = `Nenhum texto encontrado para “<strong>${esc(q)}</strong>”.`;
         vazio.classList.remove("hidden");
       }
+      // Mantém a busca na URL para que o link possa ser compartilhado.
       const base = location.hash.split("?")[0];
       const next = q ? `${base}?q=${encodeURIComponent(q)}` : base;
       if (location.hash !== next) history.replaceState(null, "", next);
@@ -602,7 +583,6 @@ const App = (function () {
     input.addEventListener("input", applyFilter);
     sortSel.addEventListener("change", applyFilter);
     applyFilter();
-    scrollTop();
   }
 
   async function renderDetail(
@@ -838,6 +818,8 @@ const App = (function () {
     const bar = document.getElementById("readProgress");
     if (bar) bar.style.width = "0%";
 
+    if (internalNavCount > 0) focusPageTitle();
+
     const sectionParam = new URLSearchParams(
       location.hash.split("?")[1] || "",
     ).get("section");
@@ -850,7 +832,7 @@ const App = (function () {
         150,
       );
     } else {
-      scrollTop();
+      window.scrollTo(0, 0);
       try {
         const pct = parseFloat(localStorage.getItem(`progress:${slug}`) || "0");
         if (pct > 5) setTimeout(() => showResumeBanner(slug, pct), 400);
@@ -862,62 +844,62 @@ const App = (function () {
   // ROTEADOR
   // ==========================================
 
+  const LISTS = {
+    livros: {
+      title: "Livros",
+      subtitle: "Ensaios sobre romances, novelas e contos.",
+      routePrefix: "analise",
+      data: () => BOOKS,
+    },
+    audiovisual: {
+      title: "Audiovisual",
+      subtitle: "Ensaios sobre filmes, séries e animações.",
+      routePrefix: "audiovisual",
+      data: () => AV,
+    },
+    jogos: {
+      title: "Jogos",
+      subtitle: "Ensaios sobre jogos e o que cada mecânica quer dizer.",
+      routePrefix: "jogo",
+      data: () => GAMES,
+    },
+    personagens: {
+      title: "Personagens",
+      subtitle: "Retratos de personagens de livros, séries, animes e jogos.",
+      routePrefix: "personagem",
+      data: () => CHARS,
+      notice:
+        "Alguns destes textos usam referências externas sobre as obras originais.",
+    },
+  };
+
+  // Rota de detalhe → [lista de dados, pasta do HTML, rótulo da página]
+  const DETAILS = {
+    analise: [() => BOOKS, "analises", "Livro"],
+    audiovisual: [() => AV, "audiovisual", "Audiovisual"],
+    jogo: [() => GAMES, "jogos", "Jogo"],
+    personagem: [() => CHARS, "personagens", "Personagem"],
+  };
+
+  // Para filtrar por tag a partir de qualquer cartão: prefixo do item → rota da lista.
+  const LIST_ROUTE = {
+    analise: "livros",
+    audiovisual: "audiovisual",
+    jogo: "jogos",
+    personagem: "personagens",
+  };
+
   function router() {
     const h = location.hash.split("?")[0] || "#/";
-    const parts = h.split("/");
-    const route = parts[1] || "";
-    const slug = parts[2];
-    if (!route) return renderHome();
-    if (route === "livros" && !slug)
-      return renderList(BOOKS, {
-        title: "Livros",
-        room: "Herbário",
-        subtitle: "Onde ideias densas são prensadas e guardadas.",
-        routePrefix: "analise",
-      });
-    if (route === "audiovisual" && !slug)
-      return renderList(AV, {
-        title: "Audiovisual",
-        room: "Lanterna Mágica",
-        subtitle: "Imagens que continuam se movendo depois da tela apagar.",
-        routePrefix: "audiovisual",
-      });
-    if (route === "jogos" && !slug)
-      return renderList(GAMES, {
-        title: "Jogos",
-        room: "Gabinete de Autômatos",
-        subtitle: "Toda mecânica esconde uma intenção.",
-        routePrefix: "jogo",
-      });
-    if (route === "personagens" && !slug)
-      return renderList(CHARS, {
-        title: "Personagens",
-        room: "Galeria de Retratos",
-        subtitle: "Retratos de quem nunca existiu — e ainda assim nos molda.",
-        routePrefix: "personagem",
-        notice:
-          "Alguns retratos foram compostos com apoio de referências externas sobre as obras originais.",
-      });
-    if (route === "analise" && slug)
-      return renderDetail(slug, BOOKS, "analises", "Livro", "analise");
-    if (route === "audiovisual" && slug)
-      return renderDetail(
-        slug,
-        AV,
-        "audiovisual",
-        "Audiovisual",
-        "audiovisual",
-      );
-    if (route === "jogo" && slug)
-      return renderDetail(slug, GAMES, "jogos", "Jogo", "jogo");
-    if (route === "personagem" && slug)
-      return renderDetail(
-        slug,
-        CHARS,
-        "personagens",
-        "Personagem",
-        "personagem",
-      );
+    const [, route = "", slug] = h.split("/");
+    if (!slug && LISTS[route]) {
+      const cfg = LISTS[route];
+      return renderList(cfg.data(), cfg);
+    }
+    if (slug && DETAILS[route]) {
+      const [data, folder, label] = DETAILS[route];
+      return renderDetail(decodeURIComponent(slug), data(), folder, label, route);
+    }
     renderHome();
   }
 
@@ -982,23 +964,34 @@ const App = (function () {
 
   async function start() {
     initTopButton();
-    initNavToggle();
     initYear();
 
     // Filtro por tag, delegado — funciona em qualquer cartão, em qualquer página
     document.body.addEventListener("click", (e) => {
       const t = e.target.closest(".tag[data-tag]");
-      if (t)
-        location.hash = `#/${t.dataset.prefix}?q=${encodeURIComponent(t.dataset.tag)}`;
+      if (t) {
+        const route = LIST_ROUTE[t.dataset.prefix] || t.dataset.prefix;
+        location.hash = `#/${route}?q=${encodeURIComponent(t.dataset.tag)}`;
+      }
     });
 
     if (app) {
       // index.html: aplicativo completo, roteado por hash
       await loadData();
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      let currentRoute = routeKey();
       window.addEventListener("hashchange", () => {
         internalNavCount++;
+        // Guarda a rolagem da página que está saindo para restaurar ao voltar.
+        scrollMemory[currentRoute] = window.scrollY;
+        currentRoute = routeKey();
+        const isDetail = currentRoute.split("/").length > 2;
+        window.scrollTo(0, isDetail ? 0 : scrollMemory[currentRoute] || 0);
         router();
         updateNavActive();
+        if (!isDetail) focusPageTitle();
+        if (!isDetail && scrollMemory[currentRoute])
+          window.scrollTo(0, scrollMemory[currentRoute]);
       });
       router();
       updateNavActive();

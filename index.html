@@ -43,22 +43,8 @@
 
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="index.html#/">
-          <span class="brand-name">Murilo Quevedo</span>
-          <span class="brand-tag">Gabinete de Análises</span>
-        </a>
-        <button
-          class="nav-toggle"
-          id="navToggle"
-          aria-expanded="false"
-          aria-controls="siteNav"
-        >
-          <span class="nav-toggle-bar"></span
-          ><span class="nav-toggle-bar"></span
-          ><span class="nav-toggle-bar"></span>
-          <span class="sr-only">Abrir navegação</span>
-        </button>
-        <nav class="nav" id="siteNav" aria-label="Navegação principal">
+        <a class="brand" href="index.html#/">Murilo Quevedo</a>
+        <nav class="nav" id="siteNav" aria-label="Seções">
           <a href="index.html#/livros">Livros</a>
           <a href="index.html#/audiovisual">Audiovisual</a>
           <a href="index.html#/jogos">Jogos</a>
@@ -68,15 +54,15 @@
       </div>
     </header>
 
-    <main class="wrap" id="app" aria-live="polite">
-      <p class="loading-note">Abrindo o acervo…</p>
+    <main class="wrap" id="app">
+      <p class="loading-note">Carregando…</p>
     </main>
 
     <noscript>
       <div class="wrap">
         <p class="noscript-note">
-          Este acervo depende de JavaScript para catalogar e exibir as peças.
-          Ative o JavaScript no navegador para explorar as análises.
+          Este site precisa de JavaScript para listar e abrir os textos.
+          Ative o JavaScript no navegador para continuar.
         </p>
       </div>
     </noscript>
@@ -86,11 +72,7 @@
         <p class="footer-copy">
           <span>© <span id="year"></span> Murilo Prestes de Quevedo</span>
         </p>
-        <button
-          id="btn-topo"
-          class="btn-secondary small"
-          aria-label="Voltar ao topo da página"
-        >
+        <button id="btn-topo" class="btn-quiet" type="button">
           Voltar ao topo ↑
         </button>
       </div>
