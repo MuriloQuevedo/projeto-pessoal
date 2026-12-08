@@ -2,7 +2,7 @@
 
 Site pessoal onde publico ensaios sobre livros, filmes, jogos e personagens. É um site estático, sem back-end e sem framework: o acervo fica em arquivos JSON e cada ensaio é um arquivo HTML.
 
-**Acesse:** https://muriloquevedo.github.io/projeto-pessoal/
+**Acesse:** https://muriloquevedo.netlify.app
 
 ![Página inicial do Gabinete de Análises](docs/inicio.webp)
 
@@ -36,7 +36,7 @@ index.html  ──>  app.js
                   └─ renderDetail() busca {pasta}/{slug}.html e injeta o conteúdo
 ```
 
-- **Roteamento por hash.** Como o GitHub Pages só serve arquivos estáticos, usei rotas no formato `#/secao/slug`. Assim o servidor sempre entrega o mesmo `index.html` e o JavaScript decide o que mostrar, sem precisar de configuração no servidor.
+- **Roteamento por hash.** Como o site é hospedado só com arquivos estáticos, usei rotas no formato `#/secao/slug`. Assim o servidor sempre entrega o mesmo `index.html` e o JavaScript decide o que mostrar, sem precisar de configuração no servidor.
 - **Dados separados da apresentação.** Cada seção tem um JSON com os metadados (`title`, `author`, `date`, `cover`, `tags`, `slug`). O texto do ensaio fica em um HTML à parte, carregado só quando a página é aberta.
 - **Segurança básica.** Todo dado vindo do JSON passa pela função `esc()` antes de entrar no HTML, para evitar que um título com `<` ou aspas quebre a página.
 - **Visual.** CSS puro com variáveis (`:root`) para cores, tipografia e espaçamento. A paleta atual é tinta (`#14120e`), papel (`#ece3d0`) e latão (`#b08d46`).
@@ -90,7 +90,7 @@ Também funciona com a extensão Live Server do VS Code.
 
 ## Publicação
 
-O site é publicado pelo GitHub Pages a partir do branch `principal`. Cada push atualiza o site em poucos minutos.
+O site é publicado pelo Netlify a partir do branch `principal`. Cada push atualiza o site em poucos minutos, e cada pull request ganha uma prévia própria.
 
 ## Limitações e próximos passos
 
