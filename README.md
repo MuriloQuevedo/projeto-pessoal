@@ -39,7 +39,7 @@ index.html  ──>  app.js
 - **Roteamento por hash.** Como o GitHub Pages só serve arquivos estáticos, usei rotas no formato `#/secao/slug`. Assim o servidor sempre entrega o mesmo `index.html` e o JavaScript decide o que mostrar, sem precisar de configuração no servidor.
 - **Dados separados da apresentação.** Cada seção tem um JSON com os metadados (`title`, `author`, `date`, `cover`, `tags`, `slug`). O texto do ensaio fica em um HTML à parte, carregado só quando a página é aberta.
 - **Segurança básica.** Todo dado vindo do JSON passa pela função `esc()` antes de entrar no HTML, para evitar que um título com `<` ou aspas quebre a página.
-- **Visual.** CSS puro com variáveis (`:root`) para cores, tipografia e espaçamento. A paleta é tinta (`#14120e`), papel (`#ece3d0`) e latão (`#b08d46`), a mesma que uso no meu perfil do GitHub.
+- **Visual.** CSS puro com variáveis (`:root`) para cores, tipografia e espaçamento. A paleta atual é tinta (`#14120e`), papel (`#ece3d0`) e latão (`#b08d46`).
 
 ### Estrutura de pastas
 
