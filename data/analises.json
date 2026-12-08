@@ -5,7 +5,7 @@
       "title": "A Metamorfose",
       "author": "Franz Kafka",
       "date": "2025-10-30",
-      "cover": "imagens/inseto.png",
+      "cover": "imagens/inseto.webp",
       "tags": ["existencial", "família", "alienação"]
     },
     {
@@ -13,7 +13,7 @@
       "title": "O Alienista",
       "author": "Machado de Assis",
       "date": "2025-11-01",
-      "cover": "imagens/alienista.png",
+      "cover": "imagens/alienista.webp",
       "tags": ["ironia", "poder", "normalidade"]
     },
     {
@@ -21,7 +21,7 @@
       "title": "A Morte de Ivan Ilitch",
       "author": "Liev Tolstói",
       "date": "2025-11-02",
-      "cover": "imagens/ilitch.png",
+      "cover": "imagens/ilitch.webp",
       "tags": ["morte", "sentido", "hipocrisia"]
     }
   ]
