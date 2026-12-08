@@ -239,8 +239,18 @@ const App = (function () {
     "linear-gradient(160deg,#1f1d26,#0d1117)",
   ];
 
+  // Usa a versão reduzida da capa (imagens/min/<nome>.webp, gerada por
+  // scripts/gerar-imagens.py). Se ela não existir, volta para a original.
+  function thumbFor(src) {
+    const m = /^imagens\/([^/]+)\.(png|jpe?g|webp)$/i.exec(src);
+    return m ? `imagens/min/${m[1]}.webp` : src;
+  }
+
   function coverImg(src, alt = "", loading = "lazy") {
-    return `<img src="${esc(src)}" alt="${esc(alt)}" loading="${loading}" decoding="async">`;
+    const thumb = thumbFor(src);
+    const fallback =
+      thumb !== src ? ` onerror="this.onerror=null;this.src='${esc(src)}'"` : "";
+    return `<img src="${esc(thumb)}" alt="${esc(alt)}" loading="${loading}" decoding="async"${fallback}>`;
   }
 
   // Capa do cartão. Sem imagem, usa um degradê com a inicial do título.
