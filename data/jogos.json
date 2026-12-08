@@ -39,6 +39,14 @@
       "date": "2026-05-19",
       "cover": "imagens/re9.webp",
       "tags": ["survival horror", "ação", "decepção", "fanservice"]
+    },
+    {
+      "slug": "the-blood-of-dawnwalker",
+      "title": "The Blood of Dawnwalker",
+      "author": "Rebel Wolves",
+      "date": "2026-12-08",
+      "cover": "imagens/dawnwalker.webp",
+      "tags": ["rpg", "vampiros", "combate", "potencial"]
     }
   ]
 }
