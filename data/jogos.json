@@ -5,7 +5,7 @@
       "title": "Marvel’s Spider-Man 2",
       "author": "Insomniac Games (PS5)",
       "date": "2025-11-03",
-      "cover": "imagens/sp2.png",
+      "cover": "imagens/sp2.webp",
       "tags": ["ação", "história", "experiência"]
     },
     {
@@ -13,7 +13,7 @@
       "title": "Dark Souls",
       "author": "FromSoftware",
       "date": "2025-11-03",
-      "cover": "imagens/ds1.png",
+      "cover": "imagens/ds1.webp",
       "tags": ["soulslike", "dificuldade", "mundo interconectado"]
     },
     {
@@ -21,7 +21,7 @@
       "title": "Clair Obscur: Expedition 33",
       "author": "Sandfall Interactive",
       "date": "2025-11-03",
-      "cover": "imagens/clair-obscur.png",
+      "cover": "imagens/clair-obscur.webp",
       "tags": ["rpg", "luto", "existencial", "narrativa"]
     },
     {
@@ -29,7 +29,7 @@
       "title": "The Quarry",
       "author": "Supermassive Games",
       "date": "2025-12-28",
-      "cover": "imagens/the-quarry.png",
+      "cover": "imagens/the-quarry.webp",
       "tags": ["terror", "narrativa", "escolhas"]
     },
     {
@@ -37,7 +37,7 @@
       "title": "Resident Evil Requiem",
       "author": "Capcom",
       "date": "2026-05-19",
-      "cover": "imagens/re9.png",
+      "cover": "imagens/re9.webp",
       "tags": ["survival horror", "ação", "decepção", "fanservice"]
     }
   ]
