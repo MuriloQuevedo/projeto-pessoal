@@ -234,11 +234,11 @@ const App = (function () {
   }
 
   const PLATE_GRADIENTS = [
-    "linear-gradient(160deg,#241f17,#14120e)",
-    "linear-gradient(160deg,#2a2015,#14120e)",
-    "linear-gradient(160deg,#1e2620,#14120e)",
-    "linear-gradient(160deg,#241a1a,#14120e)",
-    "linear-gradient(160deg,#1c2224,#14120e)",
+    "linear-gradient(160deg,#1c2128,#0d1117)",
+    "linear-gradient(160deg,#21262d,#0d1117)",
+    "linear-gradient(160deg,#1a2230,#0d1117)",
+    "linear-gradient(160deg,#262119,#0d1117)",
+    "linear-gradient(160deg,#1f1d26,#0d1117)",
   ];
 
   function plateContent(item) {
@@ -286,17 +286,6 @@ const App = (function () {
         jogo: "Jogo",
         personagem: "Personagem",
       }[prefix] || prefix
-    );
-  }
-
-  function catColorVar(prefix) {
-    return (
-      {
-        analise: "var(--cat-livros)",
-        audiovisual: "var(--cat-av)",
-        jogo: "var(--cat-jogos)",
-        personagem: "var(--cat-personagens)",
-      }[prefix] || "var(--brass)"
     );
   }
 
@@ -460,7 +449,7 @@ const App = (function () {
       .filter(Boolean)
       .join(" · ");
     return `
-      <article class="specimen" style="--i:${i};--cat:${catColorVar(prefix)}">
+      <article class="specimen" style="--i:${i}">
         <a class="specimen-link" href="#/${prefix}/${encodeURIComponent(item.slug)}" aria-label="Abrir ${esc(item.title)}">
           <div class="specimen-plate"${plate.bg ? ` style="background:${plate.bg}"` : ""}>
             ${plate.html}
@@ -491,7 +480,7 @@ const App = (function () {
         label: "Livros",
         route: "livros",
         idx: "I",
-        cat: "var(--cat-livros)",
+        cat: "var(--accent)",
       },
       {
         n: AV.length,
@@ -499,7 +488,7 @@ const App = (function () {
         label: "Audiovisual",
         route: "audiovisual",
         idx: "II",
-        cat: "var(--cat-av)",
+        cat: "var(--accent)",
       },
       {
         n: GAMES.length,
@@ -507,7 +496,7 @@ const App = (function () {
         label: "Jogos",
         route: "jogos",
         idx: "III",
-        cat: "var(--cat-jogos)",
+        cat: "var(--accent)",
       },
       {
         n: CHARS.length,
@@ -515,7 +504,7 @@ const App = (function () {
         label: "Personagens",
         route: "personagens",
         idx: "IV",
-        cat: "var(--cat-personagens)",
+        cat: "var(--accent)",
       },
     ];
     const cabinetsHTML = cabinets
