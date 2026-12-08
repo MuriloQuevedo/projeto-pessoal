@@ -384,11 +384,7 @@ select#sortOrder {
   background-repeat: no-repeat;
   background-position: right 12px center;
 }
-@media (max-width: 420px) {
-  select#sortOrder {
-    width: 112px;
-  }
-}
+
 
 .result-count {
   font-family: var(--font-mono);
@@ -659,9 +655,14 @@ select#sortOrder {
 .essay-cover img {
   width: auto;
   max-width: 100%;
-  max-height: 300px;
+  max-height: 220px;
   border-radius: var(--radius);
   box-shadow: 0 0 0 1px var(--border);
+}
+@media (min-width: 640px) {
+  .essay-cover img {
+    max-height: 300px;
+  }
 }
 .essay-kicker {
   font-family: var(--font-mono);
@@ -833,7 +834,10 @@ select#sortOrder {
   margin-top: 2.2em;
   scroll-margin-top: 110px;
 }
-.content h2:empty {
+/* Esconde intertítulos e parágrafos vazios (textos ainda em rascunho). */
+.content h2:empty,
+.content p:empty,
+.content blockquote:empty {
   display: none;
 }
 .content h3 {

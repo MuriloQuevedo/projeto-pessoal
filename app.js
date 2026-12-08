@@ -278,11 +278,11 @@ const App = (function () {
     return `Nenhum texto encontrado para “<strong>${esc(query)}</strong>”.`;
   }
 
-  function searchField(id, label, value = "") {
+  function searchField(id, label, placeholder, value = "") {
     return `
       <div class="search-wrap">
         <label class="sr-only" for="${id}">${label}</label>
-        <input id="${id}" type="search" placeholder="Buscar por título ou tema" value="${esc(value)}" autocomplete="off">
+        <input id="${id}" type="search" placeholder="${placeholder}" value="${esc(value)}" autocomplete="off">
         <kbd class="search-key-hint" aria-hidden="true">/</kbd>
       </div>`;
   }
@@ -308,7 +308,7 @@ const App = (function () {
         <h1 class="intro-title">Ensaios sobre livros, filmes, jogos e <em>personagens.</em></h1>
         <p class="intro-lede">Escritos por Murilo Quevedo, sobre as obras que continuam comigo depois do fim.</p>
       </section>
-      <div class="toolbar">${searchField("qGlobal", "Buscar em todos os textos")}</div>
+      <div class="toolbar">${searchField("qGlobal", "Buscar em todos os textos", "Buscar por título ou tema")}</div>
       <section aria-labelledby="recentLbl">
         <div class="section-head">
           <h2 class="section-label" id="recentLbl">Mais recentes</h2>
@@ -369,11 +369,11 @@ const App = (function () {
       </header>
       ${section.notice ? `<p class="note">${section.notice}</p>` : ""}
       <div class="toolbar">
-        ${searchField("q", `Buscar em ${section.label}`, hashParam("q"))}
+        ${searchField("q", `Buscar em ${section.label}`, "Buscar…", hashParam("q"))}
         <label class="sr-only" for="sortOrder">Ordenar</label>
         <select id="sortOrder">
-          <option value="new" selected>Mais recentes</option>
-          <option value="old">Mais antigos</option>
+          <option value="new" selected>Recentes</option>
+          <option value="old">Antigos</option>
           <option value="az">A–Z</option>
           <option value="za">Z–A</option>
         </select>
