@@ -102,7 +102,7 @@ O site é publicado pelo Netlify a partir do branch `principal`. Cada push atual
 
 ## Como foi feito
 
-<!-- PENDENTE: confirmar com o Murilo o que foi feito por ele e o que teve ajuda de IA antes de publicar esta seção. -->
+A ideia do site e todos os textos são meus. No desenvolvimento, usei ferramentas de IA como apoio para escrever e ajustar o código, e as decisões sobre o que o site faz e como ele se parece foram minhas. Mantenho o projeto e publico cada novo ensaio por aqui.
 
 ## Créditos
 
