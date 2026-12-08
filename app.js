@@ -154,67 +154,68 @@ const App = (function () {
     });
   }
 
-  // ── Compartilhar trecho selecionado ────────────────────────────────────
+  // Ao selecionar um trecho do texto, mostra um botão para compartilhá-lo.
+  // No celular abre a folha de compartilhamento do sistema; no computador, o X.
   function initQuoteShare(item) {
     const content = el("#article-content");
     if (!content) return () => {};
     if (!quoteTooltipEl) {
-      quoteTooltipEl = document.createElement("div");
+      quoteTooltipEl = document.createElement("button");
+      quoteTooltipEl.type = "button";
       quoteTooltipEl.className = "quote-tooltip";
+      quoteTooltipEl.textContent = "Compartilhar trecho";
       document.body.appendChild(quoteTooltipEl);
     }
     const tooltip = quoteTooltipEl;
     const hide = () => tooltip.classList.remove("quote-tooltip--visible");
 
-    const handleMouseUp = () => {
+    const onSelectEnd = () => {
       setTimeout(() => {
         const sel = window.getSelection();
         const text = sel ? sel.toString().trim() : "";
-        if (
-          text.length < 10 ||
-          !sel ||
-          sel.rangeCount === 0 ||
-          !content.contains(sel.anchorNode)
-        ) {
+        if (text.length < 10 || !sel.rangeCount || !content.contains(sel.anchorNode)) {
           hide();
           return;
         }
         const rect = sel.getRangeAt(0).getBoundingClientRect();
-        tooltip.innerHTML = `<span class="qt-x">&#x1D54F;</span> Compartilhar trecho`;
-        tooltip.onclick = () => {
-          const q = text.length > 200 ? text.slice(0, 197) + "\u2026" : text;
-          const body = `\u201c${q}\u201d \u2014 ${item.title}`;
-          window.open(
-            `https://x.com/intent/tweet?text=${encodeURIComponent(body)}&url=${encodeURIComponent(location.href)}`,
-            "_blank",
-            "noopener,noreferrer",
-          );
+        tooltip.onclick = async () => {
+          const q = text.length > 240 ? text.slice(0, 237) + "…" : text;
+          const body = `“${q}” — ${item.title}`;
+          const url = shareUrl(item.slug);
           hide();
+          if (navigator.share) {
+            try {
+              await navigator.share({ text: body, url });
+            } catch {}
+          } else {
+            window.open(
+              `https://x.com/intent/tweet?text=${encodeURIComponent(body)}&url=${encodeURIComponent(url)}`,
+              "_blank",
+              "noopener,noreferrer",
+            );
+          }
         };
-        const ttW = 190;
-        const left = Math.max(
-          8,
-          Math.min(
-            rect.left + rect.width / 2 - ttW / 2,
-            window.innerWidth - ttW - 8,
-          ),
-        );
+        const width = 180;
+        const left = Math.max(8, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 8));
+        // No toque, fica abaixo da seleção para não brigar com o menu nativo.
+        const touch = window.matchMedia("(hover: none)").matches;
+        const top = touch ? rect.bottom + 14 : rect.top - 50;
         tooltip.style.left = `${left}px`;
-        tooltip.style.top = `${window.scrollY + rect.top - 54}px`;
+        tooltip.style.top = `${window.scrollY + top}px`;
         tooltip.classList.add("quote-tooltip--visible");
       }, 20);
     };
-    const handleMouseDown = (e) => {
-      if (!tooltip.contains(e.target)) hide();
+    const onPointerDown = (e) => {
+      if (e.target !== tooltip) hide();
     };
 
-    content.addEventListener("mouseup", handleMouseUp);
-    content.addEventListener("touchend", handleMouseUp);
-    document.addEventListener("mousedown", handleMouseDown);
+    content.addEventListener("mouseup", onSelectEnd);
+    content.addEventListener("touchend", onSelectEnd);
+    document.addEventListener("mousedown", onPointerDown);
     return () => {
-      content.removeEventListener("mouseup", handleMouseUp);
-      content.removeEventListener("touchend", handleMouseUp);
-      document.removeEventListener("mousedown", handleMouseDown);
+      content.removeEventListener("mouseup", onSelectEnd);
+      content.removeEventListener("touchend", onSelectEnd);
+      document.removeEventListener("mousedown", onPointerDown);
       hide();
     };
   }
@@ -238,14 +239,14 @@ const App = (function () {
     "linear-gradient(160deg,#1f1d26,#0d1117)",
   ];
 
+  function coverImg(src, alt = "", loading = "lazy") {
+    return `<img src="${esc(src)}" alt="${esc(alt)}" loading="${loading}" decoding="async">`;
+  }
+
+  // Capa do cartão. Sem imagem, usa um degradê com a inicial do título.
   function plateContent(item) {
-    const src = item.cover && item.cover.trim() ? item.cover.trim() : "";
-    if (src) {
-      return {
-        bg: "",
-        html: `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`,
-      };
-    }
+    const src = (item.cover || "").trim();
+    if (src) return { bg: "", html: coverImg(src) };
     const idx = Math.abs(hashCode(item.title || "A")) % PLATE_GRADIENTS.length;
     const letter = ((item.title || "?").trim()[0] || "?").toUpperCase();
     return {
@@ -304,19 +305,6 @@ const App = (function () {
     );
   }
 
-  function catalogCode(item, prefix) {
-    const letters = {
-      analise: "L",
-      audiovisual: "A",
-      jogo: "J",
-      personagem: "P",
-    };
-    const year = item.date
-      ? new Date(item.date + "T00:00:00").getFullYear()
-      : "s/d";
-    return `${letters[prefix] || "?"} · ${year}`;
-  }
-
   function tagButtons(tags, prefix) {
     return (tags || [])
       .map(
@@ -371,8 +359,8 @@ const App = (function () {
 
   async function fetchJSON(path, key) {
     try {
-      const r = await fetch(`${path}?ts=${Date.now()}`);
-      if (!r.ok) throw new Error(path);
+      const r = await fetch(path);
+      if (!r.ok) throw new Error(`${path}: ${r.status}`);
       return (await r.json())[key] || [];
     } catch (e) {
       console.error(e);
@@ -381,16 +369,18 @@ const App = (function () {
   }
 
   async function loadData() {
-    BOOKS = await fetchJSON("data/analises.json", "analises");
-    AV = await fetchJSON("data/audiovisual.json", "audiovisual");
-    GAMES = await fetchJSON("data/jogos.json", "jogos");
-    CHARS = await fetchJSON("data/personagens.json", "personagens");
-    const tag = (arr, p) => arr.map((i) => ({ ...i, routePrefix: p }));
+    [BOOKS, AV, GAMES, CHARS] = await Promise.all([
+      fetchJSON("data/analises.json", "analises"),
+      fetchJSON("data/audiovisual.json", "audiovisual"),
+      fetchJSON("data/jogos.json", "jogos"),
+      fetchJSON("data/personagens.json", "personagens"),
+    ]);
+    const withPrefix = (arr, p) => arr.map((i) => ({ ...i, routePrefix: p }));
     ALL_ITEMS = [
-      ...tag(BOOKS, "analise"),
-      ...tag(AV, "audiovisual"),
-      ...tag(GAMES, "jogo"),
-      ...tag(CHARS, "personagem"),
+      ...withPrefix(BOOKS, "analise"),
+      ...withPrefix(AV, "audiovisual"),
+      ...withPrefix(GAMES, "jogo"),
+      ...withPrefix(CHARS, "personagem"),
     ];
   }
 
@@ -584,96 +574,206 @@ const App = (function () {
     applyFilter();
   }
 
-  async function renderDetail(
-    slug,
-    dataset,
-    folder,
-    pageTitlePrefix,
-    routePrefix,
-  ) {
+  const ICON_LINK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+  const ICON_CHECK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+  // Copia texto para a área de transferência, com alternativa para
+  // navegadores sem a API Clipboard (ou fora de HTTPS).
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+    }
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    Object.assign(ta.style, { position: "fixed", opacity: "0" });
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {}
+    ta.remove();
+    return ok;
+  }
+
+  // Link compartilhável do texto. Aponta para a página de prévia em ler/,
+  // que tem as meta tags próprias do texto e redireciona para cá.
+  function shareUrl(slug) {
+    const base = location.href.split("#")[0].replace(/index\.html$/, "");
+    return `${base}ler/${encodeURIComponent(slug)}.html`;
+  }
+
+  // Sumário a partir dos <h2> do texto. No celular fica recolhido; em telas
+  // largas vira uma coluna fixa ao lado do texto.
+  function buildToc(contentEl) {
+    const container = el("#toc-container");
+    const headings = Array.from(contentEl.querySelectorAll("h2")).filter(
+      (h) => h.textContent.trim(),
+    );
+    if (headings.length < 2) return;
+
+    const links = headings
+      .map((h, i) => {
+        h.id = h.id || `secao-${i + 1}`;
+        return `<li><a href="#" data-target="${h.id}" class="toc-link">${esc(h.textContent.trim())}</a></li>`;
+      })
+      .join("");
+    container.innerHTML = `
+      <details class="toc">
+        <summary>Neste texto</summary>
+        <nav aria-label="Sumário"><ul>${links}</ul></nav>
+      </details>`;
+
+    const details = container.querySelector("details");
+    const wide = window.matchMedia("(min-width: 1100px)");
+    const syncOpen = () => {
+      if (wide.matches) details.open = true;
+    };
+    syncOpen();
+    wide.addEventListener("change", syncOpen);
+
+    const tocLinks = container.querySelectorAll(".toc-link");
+    tocLinks.forEach((link) =>
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        document
+          .getElementById(link.dataset.target)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (!wide.matches) details.open = false;
+      }),
+    );
+
+    // Destaca a seção visível no momento.
+    function updateActive() {
+      const y = window.scrollY + 140;
+      let activeId = null;
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top + window.scrollY <= y) activeId = h.id;
+      }
+      tocLinks.forEach((link) =>
+        link.classList.toggle("is-active", link.dataset.target === activeId),
+      );
+    }
+    window.addEventListener("scroll", updateActive, { passive: true });
+    updateActive();
+    activeTocCleanup = () => {
+      window.removeEventListener("scroll", updateActive);
+      wide.removeEventListener("change", syncOpen);
+    };
+  }
+
+  // Botão em cada <h2> que copia o link direto para a seção.
+  function addHeadingAnchors(contentEl) {
+    contentEl.querySelectorAll("h2[id]").forEach((h) => {
+      const a = document.createElement("a");
+      a.className = "heading-anchor";
+      a.href = "#";
+      a.setAttribute("aria-label", "Copiar link desta seção");
+      a.innerHTML = ICON_LINK;
+      a.addEventListener("click", async (e) => {
+        e.preventDefault();
+        const url = `${location.href.split("?")[0]}?section=${h.id}`;
+        if (await copyText(url)) {
+          a.innerHTML = ICON_CHECK;
+          a.classList.add("copied");
+          setTimeout(() => {
+            a.innerHTML = ICON_LINK;
+            a.classList.remove("copied");
+          }, 1500);
+        } else {
+          prompt("Copie o link:", url);
+        }
+      });
+      h.appendChild(a);
+    });
+  }
+
+  function relatedTo(item, routePrefix) {
+    const tags = item.tags || [];
+    const others = ALL_ITEMS.filter((a) => a.slug !== item.slug);
+    const byTag = others.filter((a) => (a.tags || []).some((t) => tags.includes(t)));
+    // Primeiro os que dividem tags; depois os da mesma seção.
+    const sameSection = others.filter(
+      (a) => a.routePrefix === routePrefix && !byTag.includes(a),
+    );
+    // Se ainda faltar, completa com os mais recentes do site.
+    const picked = [...byTag, ...sortItems(sameSection, "new")];
+    const rest = sortItems(others, "new").filter((a) => !picked.includes(a));
+    return [...picked, ...rest].slice(0, 4);
+  }
+
+  async function renderDetail(slug, dataset, folder, label, routePrefix) {
     clearOverlays();
     if (activeTocCleanup) {
       activeTocCleanup();
       activeTocCleanup = null;
     }
+    document.body.classList.remove("reading-mode");
 
     const item = (dataset || []).find((a) => a.slug === slug);
     if (!item) {
-      app.innerHTML = `<div class="empty" style="margin-top:60px">Esta peça não está catalogada — ou foi removida do acervo.</div>`;
-        return;
+      document.title = "Texto não encontrado — Murilo Quevedo";
+      app.innerHTML = `
+        <div class="empty" style="margin-top:48px">
+          <h1 class="empty-title">Texto não encontrado</h1>
+          <p>O link pode estar errado ou o texto foi removido. <a href="#/">Ver todos os textos</a></p>
+        </div>`;
+      return;
     }
-    document.title = `${item.title} — ${pageTitlePrefix} | Murilo Quevedo`;
+    document.title = `${item.title} — Murilo Quevedo`;
 
-    const res = await fetch(
-      `${folder}/${encodeURIComponent(slug)}.html?ts=${Date.now()}`,
-    );
-    const html = res.ok
-      ? await res.text()
-      : "<p>Não foi possível carregar esta peça do acervo.</p>";
+    let html;
+    try {
+      const res = await fetch(`${folder}/${encodeURIComponent(slug)}.html`);
+      if (!res.ok) throw new Error(res.status);
+      html = await res.text();
+    } catch {
+      html = "<p>Não foi possível carregar este texto. Verifique a conexão e tente de novo.</p>";
+    }
+    // Se o usuário trocou de página enquanto o texto carregava, não sobrescreve.
+    if (location.hash.split("?")[0] !== `#/${routePrefix}/${encodeURIComponent(slug)}`) return;
 
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
-    const readTime = Math.max(
-      1,
-      Math.ceil(
-        (tmp.textContent || "").split(/\s+/).filter((w) => w).length / 200,
-      ),
-    );
+    const words = (tmp.textContent || "").split(/\s+/).filter(Boolean).length;
+    const readTime = Math.max(1, Math.round(words / 200));
 
-    const currentTags = item.tags || [];
-    const relatedItems = ALL_ITEMS.filter(
-      (a) =>
-        a.slug !== item.slug &&
-        (a.tags || []).some((t) => currentTags.includes(t)),
-    ).slice(0, 3);
-    const relatedHTML =
-      relatedItems.length > 0
-        ? `
-      <section class="related-section">
-        <h3>Peças relacionadas</h3>
-        <div class="grid">${relatedItems.map((it, i) => cardTemplate(it)).join("")}</div>
-      </section>`
-        : "";
-
-    const iEdit = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`;
-    const iCal = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
-    const iClock = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
-    const iShare = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
-    const iFocus = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
-    const iLink = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
-    const iCheck = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
-
-    const plateHTML = item.cover
-      ? `<figure class="peca-plate"><img src="${esc(item.cover)}" alt="Peça em exposição: ${esc(item.title)}"></figure>`
-      : "";
+    const related = relatedTo(item, routePrefix);
+    const meta = [formatDate(item.date), `${readTime} min de leitura`]
+      .filter(Boolean)
+      .join(" · ");
 
     app.innerHTML = `
-      <article class="peca">
-        <div class="peca-toolbar">
+      <article class="essay">
+        <div class="essay-toolbar">
           <button class="btn-quiet" id="backBtn" type="button">← Voltar</button>
-          <div class="peca-toolbar-actions">
-            <button id="toggleReadingMode" class="btn-quiet" type="button">${iFocus} Modo Foco</button>
-            <button id="shareBtn" class="btn-quiet" type="button">${iShare} Compartilhar</button>
+          <div class="essay-actions">
+            <button id="toggleReadingMode" class="btn-quiet" type="button" aria-pressed="false">Modo foco</button>
+            <button id="shareBtn" class="btn-quiet" type="button">Compartilhar</button>
           </div>
         </div>
-        <header class="peca-header">
-          <p class="catalog-plaque">${catalogCode(item, routePrefix)} · ${getCategoryLabel(routePrefix)}</p>
-          <h1>${esc(item.title)}</h1>
-          <div class="meta">
-            ${item.author ? `<span class="meta-label">${iEdit} ${esc(item.author)}</span>` : ""}
-            ${item.date ? `<span class="meta-label">${iCal} ${formatDate(item.date)}</span>` : ""}
-            <span class="read-time">${iClock} ~${readTime} min de leitura</span>
-          </div>
+        <header class="essay-header">
+          ${item.cover ? `<figure class="essay-cover">${coverImg(item.cover, "", "eager")}</figure>` : ""}
+          <p class="essay-kicker"><a href="#/${LIST_ROUTE[routePrefix]}">${label}</a></p>
+          <h1 class="essay-title">${esc(item.title)}</h1>
+          ${item.author ? `<p class="essay-author">${esc(item.author)}</p>` : ""}
+          <p class="essay-meta">${meta}</p>
         </header>
-        ${plateHTML}
-        <div class="peca-layout">
-          <div id="toc-container"></div>
-          <section class="content" id="article-content"></section>
+        <div class="essay-layout">
+          <aside id="toc-container"></aside>
+          <div class="content" id="article-content"></div>
         </div>
-        <footer class="peca-footer">
-          <p class="tags-line">${tagButtons(item.tags, routePrefix)}</p>
-        </footer>
-        ${relatedHTML}
+        ${(item.tags || []).length ? `<footer class="essay-footer"><p class="section-label">Temas</p><div class="tags-line">${tagButtons(item.tags, routePrefix)}</div></footer>` : ""}
+        ${
+          related.length
+            ? `<section class="related" aria-labelledby="relatedLbl">
+                <h2 class="section-label" id="relatedLbl">Leia também</h2>
+                <div class="grid">${related.map((it) => cardTemplate(it)).join("")}</div>
+              </section>`
+            : ""
+        }
       </article>
     `;
 
@@ -682,153 +782,49 @@ const App = (function () {
 
     initLightbox(contentEl);
     quoteCleanup = initQuoteShare(item);
+    buildToc(contentEl);
+    addHeadingAnchors(contentEl);
 
-    // Sumário
-    const headings = contentEl.querySelectorAll("h2");
-    if (headings.length > 0) {
-      const tocList = Array.from(headings)
-        .map((h, i) => {
-          const id = h.id || `secao-${i}`;
-          h.id = id;
-          return `<li><a href="#" data-target="${id}" class="toc-link">${h.textContent}</a></li>`;
-        })
-        .join("");
-
-      el("#toc-container").innerHTML = `
-        <nav class="toc" aria-label="Índice desta peça">
-          <strong>Neste ensaio</strong><ul>${tocList}</ul>
-        </nav>`;
-
-      const tocLinks = el("#toc-container").querySelectorAll(".toc-link");
-      tocLinks.forEach((link) => {
-        link.addEventListener("click", (e) => {
-          e.preventDefault();
-          document
-            .getElementById(link.getAttribute("data-target"))
-            ?.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-      });
-
-      const headingArr = Array.from(headings);
-      function updateActiveToc() {
-        const sy = window.scrollY + 130;
-        let activeId = null;
-        for (const h of headingArr) {
-          if (h.offsetTop <= sy) activeId = h.id;
-        }
-        tocLinks.forEach((link) =>
-          link.classList.toggle(
-            "toc-link--active",
-            link.getAttribute("data-target") === activeId,
-          ),
-        );
-      }
-      window.addEventListener("scroll", updateActiveToc, { passive: true });
-      activeTocCleanup = () =>
-        window.removeEventListener("scroll", updateActiveToc);
-      updateActiveToc();
-
-      // Âncoras de seção
-      headings.forEach((h) => {
-        const a = document.createElement("a");
-        a.className = "heading-anchor";
-        a.href = "#";
-        a.title = "Copiar link desta seção";
-        a.setAttribute("aria-label", "Copiar link para esta seção");
-        a.innerHTML = iLink;
-        a.addEventListener("click", (e) => {
-          e.preventDefault();
-          const url = `${location.origin}${location.pathname}${location.hash.split("?")[0]}?section=${h.id}`;
-          const ok = () => {
-            a.innerHTML = iCheck;
-            a.classList.add("copied");
-            setTimeout(() => {
-              a.innerHTML = iLink;
-              a.classList.remove("copied");
-            }, 1500);
-          };
-          if (navigator.clipboard?.writeText) {
-            navigator.clipboard
-              .writeText(url)
-              .then(ok)
-              .catch(() => prompt("Copie:", url));
-          } else {
-            const ta = Object.assign(document.createElement("textarea"), {
-              value: url,
-            });
-            Object.assign(ta.style, { position: "fixed", opacity: "0" });
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-              document.execCommand("copy");
-              ok();
-            } catch {
-              prompt("Copie:", url);
-            }
-            ta.remove();
-          }
-        });
-        h.appendChild(a);
-      });
-    }
-
-    // Voltar (inteligente: só usa o histórico se a navegação começou aqui dentro)
-    el("#backBtn")?.addEventListener("click", () => {
+    // Voltar usa o histórico só quando a navegação começou dentro do site;
+    // quem chegou direto pelo link vai para a página inicial.
+    el("#backBtn").addEventListener("click", () => {
       if (internalNavCount > 0) history.back();
       else location.hash = "#/";
     });
 
-    // Modo Foco
-    const btnR = el("#toggleReadingMode");
-    if (btnR) {
-      btnR.addEventListener("click", () => {
-        document.body.classList.toggle("reading-mode");
-        btnR.innerHTML = document.body.classList.contains("reading-mode")
-          ? `${iFocus} Sair do Foco`
-          : `${iFocus} Modo Foco`;
-      });
-    }
+    const focusBtn = el("#toggleReadingMode");
+    focusBtn.addEventListener("click", () => {
+      const on = document.body.classList.toggle("reading-mode");
+      focusBtn.textContent = on ? "Sair do modo foco" : "Modo foco";
+      focusBtn.setAttribute("aria-pressed", String(on));
+    });
 
-    // Compartilhar
     const shareBtn = el("#shareBtn");
-    if (shareBtn) {
-      shareBtn.addEventListener("click", async () => {
-        if (navigator.share) {
-          try {
-            await navigator.share({
-              title: `${item.title} | Murilo Quevedo`,
-              url: location.href,
-            });
-          } catch {}
-        } else {
-          try {
-            await navigator.clipboard.writeText(location.href);
-            shareBtn.innerHTML = `${iShare} Link copiado!`;
-            setTimeout(() => {
-              shareBtn.innerHTML = `${iShare} Compartilhar`;
-            }, 2000);
-          } catch (e) {
-            console.error(e);
-          }
-        }
-      });
-    }
+    shareBtn.addEventListener("click", async () => {
+      const url = shareUrl(item.slug);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: item.title, url });
+        } catch {}
+        return;
+      }
+      if (await copyText(url)) {
+        shareBtn.textContent = "Link copiado";
+        setTimeout(() => (shareBtn.textContent = "Compartilhar"), 2000);
+      } else {
+        prompt("Copie o link:", url);
+      }
+    });
 
-    const bar = document.getElementById("readProgress");
-    if (bar) bar.style.width = "0%";
+    el("#readProgress")?.style.setProperty("width", "0%");
 
     if (internalNavCount > 0) focusPageTitle();
 
-    const sectionParam = new URLSearchParams(
-      location.hash.split("?")[1] || "",
-    ).get("section");
+    const sectionParam = new URLSearchParams(location.hash.split("?")[1] || "").get("section");
     if (sectionParam) {
       setTimeout(
-        () =>
-          document
-            .getElementById(sectionParam)
-            ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-        150,
+        () => document.getElementById(sectionParam)?.scrollIntoView({ block: "start" }),
+        100,
       );
     } else {
       window.scrollTo(0, 0);
@@ -906,32 +902,32 @@ const App = (function () {
   // LINHA DE BRASA (progresso de leitura)
   // ==========================================
 
+  // Barra de progresso no topo e posição salva para "retomar leitura".
+  // Só aparece na página de um texto; o progresso é guardado por slug.
   function initReadProgress() {
     const bar = document.getElementById("readProgress");
     if (!bar) return;
-    let lastSaveMs = 0;
+    let lastSave = 0;
     const onScroll = () => {
-      const cont = document.getElementById("article-content") || document.body;
+      const cont = document.getElementById("article-content");
+      if (!cont) {
+        bar.style.width = "0%";
+        return;
+      }
       const top = Math.max(0, -cont.getBoundingClientRect().top);
       const total = Math.max(1, cont.scrollHeight - window.innerHeight);
       const pct = Math.min(100, (top / total) * 100);
       bar.style.width = pct + "%";
+
       const now = Date.now();
-      if (
-        document.getElementById("article-content") &&
-        now - lastSaveMs > 800
-      ) {
-        lastSaveMs = now;
-        const parts = location.hash.split("?")[0].split("/");
-        const s = parts.length >= 3 ? parts[2] : null;
-        if (s) {
-          try {
-            if (pct >= 95) localStorage.removeItem(`progress:${s}`);
-            else if (pct > 2)
-              localStorage.setItem(`progress:${s}`, pct.toFixed(1));
-          } catch {}
-        }
-      }
+      if (now - lastSave < 800) return;
+      lastSave = now;
+      const slug = location.hash.split("?")[0].split("/")[2];
+      if (!slug) return;
+      try {
+        if (pct >= 95) localStorage.removeItem(`progress:${slug}`);
+        else if (pct > 2) localStorage.setItem(`progress:${slug}`, pct.toFixed(1));
+      } catch {}
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("hashchange", () => {
