@@ -1,43 +1,260 @@
 <!doctype html>
 <html lang="pt-br">
   <head>
+    <base href="../" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>A Metamorfose — Murilo Quevedo</title>
     <meta name="description" content="Eu não lia um livro há anos, sempre fui mais dos mangás e quadrinhos. Mas resolvi dar uma chance e voltar a esse mundo, sendo este o escolhido. O livro &quot;A…" />
+    <meta name="author" content="Murilo Prestes de Quevedo" />
     <meta name="theme-color" content="#0d1117" />
-    <link rel="canonical" href="a-metamorfose.html" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://muriloquevedo.netlify.app/ler/a-metamorfose.html" />
+    <link rel="alternate" type="application/rss+xml" title="Murilo Quevedo" href="feed.xml" />
 
     <meta property="og:site_name" content="Murilo Quevedo" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="A Metamorfose" />
     <meta property="og:description" content="Eu não lia um livro há anos, sempre fui mais dos mangás e quadrinhos. Mas resolvi dar uma chance e voltar a esse mundo, sendo este o escolhido. O livro &quot;A…" />
-    <meta property="og:url" content="a-metamorfose.html" />
-    <meta property="og:image" content="../imagens/og/a-metamorfose.jpg" />
+    <meta property="og:url" content="https://muriloquevedo.netlify.app/ler/a-metamorfose.html" />
+    <meta property="og:image" content="https://muriloquevedo.netlify.app/imagens/og/a-metamorfose.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A Metamorfose" />
     <meta property="article:published_time" content="2025-10-30" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "A Metamorfose", "description": "Eu não lia um livro há anos, sempre fui mais dos mangás e quadrinhos. Mas resolvi dar uma chance e voltar a esse mundo, sendo este o escolhido. O livro \"A…", "image": "https://muriloquevedo.netlify.app/imagens/og/a-metamorfose.jpg", "datePublished": "2025-10-30", "author": {"@type": "Person", "name": "Murilo Prestes de Quevedo", "url": "https://muriloquevedo.netlify.app/sobre.html"}, "inLanguage": "pt-BR", "mainEntityOfPage": "https://muriloquevedo.netlify.app/ler/a-metamorfose.html"}</script>
 
-    <script>
-      location.replace("../index.html#/analise/a-metamorfose" + location.search);
-    </script>
-    <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: #0d1117;
-        color: #8b949e;
-        font: 16px/1.5 ui-monospace, Menlo, monospace;
-      }
-      a { color: #e3b341; }
-    </style>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTInIGZpbGw9JyMwZDExMTcnLz48dGV4dCB4PSczMicgeT0nNDYnIGZvbnQtZmFtaWx5PSdHZW9yZ2lhLHNlcmlmJyBmb250LXNpemU9JzQwJyBmb250LXN0eWxlPSdpdGFsaWMnIGZvbnQtd2VpZ2h0PSc3MDAnIGZpbGw9JyNlM2IzNDEnIHRleHQtYW5jaG9yPSdtaWRkbGUnPk08L3RleHQ+PC9zdmc+"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <p>Abrindo <a href="../index.html#/analise/a-metamorfose">A Metamorfose</a>…</p>
+    <a class="skip-nav" href="#app">Pular para o conteúdo</a>
+
+    <div class="read-progress" id="readProgress" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html#/">Murilo Quevedo<span class="brand-tag">Gabinete de Análises</span></a>
+        <nav class="nav" id="siteNav" aria-label="Seções">
+          <a href="index.html#/livros">Livros</a>
+          <a href="index.html#/audiovisual">Audiovisual</a>
+          <a href="index.html#/jogos">Jogos</a>
+          <a href="index.html#/personagens">Personagens</a>
+          <a href="sobre.html">Sobre</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap" id="app">
+      <article class="essay">
+        <div class="essay-toolbar">
+          <a class="btn-quiet" href="index.html#/">← Todos os textos</a>
+        </div>
+        <header class="essay-header">
+          <figure class="essay-cover"><img src="imagens/min/inseto.webp" alt="" decoding="async" onerror="this.onerror=null;this.src='imagens/inseto.webp'"></figure>
+          <p class="essay-kicker">Nº 01 · <a href="index.html#/livros">Livro</a></p>
+          <h1 class="essay-title">A Metamorfose</h1>
+          <p class="essay-author">Franz Kafka</p>
+          <p class="essay-meta">out. de 2025 · 7 min de leitura</p>
+        </header>
+        <div class="essay-layout">
+          <aside id="toc-container"></aside>
+          <div class="content" id="article-content">
+<article>
+  <h2>Reencontro com a leitura</h2>
+
+  <blockquote>
+    “Ao acordar certa manhã de sonhos intranquilos, Gregor Samsa viu-se
+    metamorfoseado num inseto monstruoso.”
+  </blockquote>
+  <p>
+    Eu não lia um livro há anos, sempre fui mais dos mangás e quadrinhos. Mas
+    resolvi dar uma chance e voltar a esse mundo, sendo este o escolhido. O
+    livro "A Metamorfose" de Franz Kafka narra a história de Gregor Samsa, um
+    caixeiro-viajante que, em uma manhã, acorda transformado em um inseto
+    monstruoso. Acho interessante como não é explicado o motivo pelo qual ele se
+    transforma em um inseto. Simplesmente acontece, e a história segue adiante
+    com essa premissa bem simples. Desde o começo, é notória a preocupação e o
+    amor que Gregor sente pela família, e o orgulho que ele tem de sustentá-los.
+    Tanto que a primeira coisa com que ele se preocupa ao se transformar é sobre
+    chegar atrasado ao trabalho e ter que se explicar ao seu superior. E vale
+    ressaltar que ele trabalha muito. Ele faz de tudo para dar luxos aos seus
+    pais e à sua irmã, pois achava que todos eles eram "inaptos a trabalhar": os
+    pais por problemas físicos, e a irmã por ser delicada, bonita e tocar muito
+    bem violino, ao ponto de querer colocá-la em um conservatório para se
+    aperfeiçoar, não importando o quanto custasse.
+  </p>
+
+  <h2>A revelação</h2>
+  <p>
+    A cena mais marcante para mim foi, sem dúvidas, a da revelação de quem ele
+    havia se tornado. Clamavam pela presença dele por conta do gerente estar no
+    apartamento querendo tirar satisfações sobre o atraso, e a família também
+    estava muito preocupada com o provedor da casa. Com isso, com todo esforço
+    do mundo e mesmo se machucando no processo, ele consegue abrir a porta
+    usando todas as suas forças.
+  </p>
+  <p>
+    E então, com a porta aberta, eles conseguem ver Gregor: o filho, o irmão e o
+    provedor da casa. Eles se assustaram com o que viram. Todos se assustaram ao
+    conhecer talvez o verdadeiro Gregor. Acharam-no nojento, repugnante e
+    asqueroso. A escolha de Kafka em ser um inseto não é à toa. Afinal de
+    contas, a primeira coisa que pensamos ao ver um inseto são essas. Ele
+    pensava que seria bem recebido, mas não foi. Ao invés disso, o pai o forçou
+    a entrar de volta no quarto, ameaçando agredi-lo, e Gregor acaba se
+    machucando ainda mais ao tentar voltar ao seu quarto, pois ficou entalado.
+    Então, seu pai o chutou, fazendo-o voar e sangrar muito, e assim fechou a
+    porta.
+  </p>
+
+  <h2>A frase das portas</h2>
+  <p>
+    A frase mais marcante do livro, para mim, sem dúvidas, é: "Antes, quando as
+    portas estavam fechadas, todos queriam entrar para vê-lo; agora que ele
+    havia aberto uma porta e as outras evidentemente tinham sido abertas durante
+    o dia, ninguém mais vinha, e as chaves estavam na fechadura também do lado
+    de fora."
+  </p>
+
+  <h2>Função x fragilidade</h2>
+  <p>
+    Enquanto trancado, ele era o que sempre pensaram dele, e ainda mais: alguém
+    funcional, que iria continuar cumprindo o seu papel. Porém, sua revelação
+    mostra o que ele sempre achou de si mesmo, mas agora visível para todos
+    verem. Enquanto nutre as expectativas geradas sobre ele, você é aceito. Caso
+    contrário, caso mostre sua fragilidade, é destruído. As portas vão se fechar
+    para você.
+  </p>
+
+  <h2>Cuidado da irmã e o sinal de depressão</h2>
+  <p>
+    Mas, mesmo assim, ele seguia preocupado com sua família, pois sabia que
+    tinha que dar um jeito para aquilo tudo se resolver, já que dependiam dele
+    para se ter um futuro. Sua irmã foi a única que o tratava bem. Levou leite,
+    sua bebida favorita, para ele tomar, mas ele não gostou. Um sinal de
+    depressão: quando as coisas que eram prazerosas só se tornam coisas. Mas
+    mesmo assim, ela não desistiu e seguiu levando alimentos para ele ir
+    provando. Logo depois, limpava tudo, sempre reparando no que ele comia e
+    deixava de comer.
+  </p>
+
+  <h2>O peso do provedor</h2>
+  <p>
+    É sempre muito triste perceber como ele amava muito sua família. Há um
+    momento depois disso em que ele olha por uma fresta da porta e vê a família
+    comendo. E demonstrava uma felicidade genuína ao ver a vida tranquila que
+    eles levavam graças a ele, e ressaltava o medo que sentia disso poder chegar
+    ao fim. Até que chega o momento em que todos começam a trabalhar. É curioso
+    como todos eram frágeis e sensíveis enquanto ele trabalhava que nem um
+    condenado. Mas agora que não o tinham mais, eles precisavam fazer algo. E
+    Gregor é cada vez mais deixado de lado por não ser mais útil. A irmã até
+    cuida ainda, mas por obrigação, e sem reparar nas coisas mais. E então, em
+    um ponto de estresse máximo, ela para de cuidar dele totalmente. Jogam os
+    lixos no quarto dele, param de alimentá-lo e quaisquer coisas do tipo. Todos
+    estavam estressados pelo trabalho. Mais uma vez: é algo curioso, já que
+    Gregor fazia o mesmo e fazia por todos. Não recebia nada em troca, pois
+    simplesmente os amava.
+  </p>
+
+  <h2>A metamorfose da irmã</h2>
+  <p>
+    Gregor não é o único que sofre uma metamorfose. Sua irmã também. No começo,
+    ela tenta ser uma ponte: ela ama e cuida de seu irmão. Mas, aos poucos, sua
+    alma vai se deformando ao ponto de não conseguir mais ver seu irmão como
+    pessoa, sendo a pioneira na ideia de se livrar "disso". Ela nem o chama mais
+    pelo nome. Ele não é mais alguém. Ele um dia foi alguém que ela amava, mas o
+    amor era pela função que ele exercia, não por quem ele era. Todos sentiam
+    exatamente isso por ele.
+  </p>
+
+  <h2>Morte e culpa</h2>
+  <p>
+    Gregor ouvia tudo. E então, se sentindo um peso para a família, ele acaba
+    morrendo. Na minha interpretação, eu prefiro dizer que ele foi morto pela
+    família. Ele não se matou. Ele é abandonado no momento de maior fraqueza,
+    negligenciado pelos mesmos, desprezado, não alimentado mais, não fazem mais
+    nada a respeito dele. A morte dele foi lenta. Foi a cada fagulha de
+    esperança que ele tinha na família, de que eles iriam entendê-lo,
+    compreendê-lo. E, até mesmo em sua morte, Gregor prova como ama sua família,
+    já que ele só faz isso acontecer por conta do peso que eles carregavam pela
+    "culpa" dele.
+  </p>
+
+  <h2>O alívio e o valor</h2>
+  <p>
+    E bem... quando ele morre, todos ficam aliviados, começam a fazer planos
+    para melhorar de vida e resolvem sair da casa depois de meses dentro dela.
+    Ela (sua irmã) é descrita pelos pais como alguém que está "florescendo", ou seja,
+    começando a ficar pronta para uma nova fase da vida. Eles realmente nunca se
+    importaram com ele, e nunca o agradeceram pelo que ele fez. O "monstro"
+    morre, e os humanos seguem em frente como se nunca tivessem sido monstros
+    também. Usam a justificativa de que não eram pessoas más, pois todos estavam
+    com empregos muito bons. Ou seja, mais uma vez confirmando o que já era
+    óbvio: você só tem valor se pode oferecer algo. E isso é mais real do que
+    muitos imaginam.
+  </p>
+
+  <h2>Pergunta final</h2>
+  <p>
+    Por fim, gostaria de fazer o questionamento final: ele virou ou não virou um
+    inseto? Há muitas dúvidas se é algo psicológico ou se é literal.
+  </p>
+  <p>
+    Eu prefiro acreditar que sim, ele virou um inseto, dada a descrição de tudo
+    que acontece com ele ao longo da história. Mas eu só prefiro acreditar que
+    seja isso para não deixar a história mais cruel do que ela já é. Se ele não
+    se transformou, foi um grande colapso que ele sofreu, junto de uma depressão
+    e de uma crise existencial sobre quem ele realmente era. E, desta forma, se
+    sentindo inútil... ou seja, se sentindo um inseto. E eu prefiro não
+    acreditar nisso. Pois, por qual razão as pessoas iriam agir com tanto nojo?
+    Se era só uma pessoa que precisava de ajuda? Por que seriam tão cruéis com
+    pessoas que supostamente o amavam? E bem... talvez seja porque muitos não
+    são capazes de lidar com a vulnerabilidade de outras pessoas. Desta forma,
+    quando alguém tem atitudes fora do comum, elas se afastam, rejeitam aquilo,
+    seja por não quererem, por não se preocuparem ou por simplesmente não ser
+    mais funcional. Muitas pessoas, quando quebram, acabam deixando as pessoas à
+    sua volta desconfortáveis com aquilo. Querendo ou não, isso acaba sendo um
+    espelho de nós mesmos. A fragilidade do outro lembra da nossa própria, e do
+    fato de que também poderíamos quebrar. E, com tudo isso acontecendo, é mais
+    fácil se afastar, ignorar e desumanizar do que acolher este alguém.
+  </p>
+</article>
+            <p class="end-mark" aria-hidden="true">M</p>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p class="footer-copy">
+          <span>© <span id="year">2026</span> Murilo Prestes de Quevedo</span>
+        </p>
+        <button id="btn-topo" class="btn-quiet" type="button">
+          Voltar ao topo ↑
+        </button>
+      </div>
+    </footer>
+
+    <script>
+      if (!location.hash) {
+        history.replaceState(null, "", location.href.split(/[?#]/)[0] + "#/analise/a-metamorfose" + location.search);
+      }
+    </script>
+    <script src="app.js" defer></script>
   </body>
 </html>

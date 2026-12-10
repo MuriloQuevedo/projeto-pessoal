@@ -166,12 +166,21 @@ const App = (function () {
     return ok;
   }
 
+  // Página de ler/<slug>.html: tem <base href="../"> e o texto já no HTML.
+  // Gerada por scripts/gerar-paginas.py.
+  const ON_ESSAY_PAGE = !!document.querySelector("base");
+
   // Link para compartilhar um texto. Aponta para ler/<slug>.html, que tem as
-  // meta tags de prévia do texto e redireciona para cá (os robôs de prévia
-  // ignoram o que vem depois do #). Gerado por scripts/gerar-previas.py.
+  // meta tags de prévia e o texto no HTML (robôs de prévia e buscadores
+  // ignoram o que vem depois do #).
   function shareUrl(slug) {
-    const base = location.href.split("#")[0].replace(/index\.html$/, "");
-    return `${base}ler/${encodeURIComponent(slug)}.html`;
+    return new URL(`ler/${encodeURIComponent(slug)}.html`, document.baseURI).href;
+  }
+
+  // Troca de rota. Numa página de ler/, vai para o index.html.
+  function goTo(hash) {
+    if (ON_ESSAY_PAGE) location.href = `index.html${hash}`;
+    else location.hash = hash;
   }
 
   // Rota atual sem parâmetros (?q=, ?section=).
@@ -753,7 +762,7 @@ const App = (function () {
     // chegou direto pelo link vai para a página inicial.
     el("#backBtn").addEventListener("click", () => {
       if (internalNavCount > 0) history.back();
-      else location.hash = "#/";
+      else goTo("#/");
     });
 
     const focusBtn = el("#focusBtn");
@@ -907,11 +916,26 @@ const App = (function () {
     });
   }
 
+  // O link "Pular para o conteúdo" apontava para #app, o que trocava a rota
+  // e levava para a página inicial. Aqui ele só move o foco.
+  function initSkipLink() {
+    const link = el(".skip-nav");
+    const target = link && (el(link.getAttribute("href")) || el("main"));
+    if (!link || !target) return;
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      target.setAttribute("tabindex", "-1");
+      target.focus();
+      target.scrollIntoView();
+    });
+  }
+
   async function start() {
     const year = el("#year");
     if (year) year.textContent = new Date().getFullYear();
     initTopButton();
     initSearchShortcut();
+    initSkipLink();
     updateNavActive();
 
     if (!app) return; // sobre.html
@@ -919,7 +943,7 @@ const App = (function () {
     // Tag clicada em qualquer cartão filtra a lista da seção do texto.
     document.body.addEventListener("click", (e) => {
       const t = e.target.closest(".tag[data-tag]");
-      if (t) location.hash = `#/${t.dataset.list}?q=${encodeURIComponent(t.dataset.tag)}`;
+      if (t) goTo(`#/${t.dataset.list}?q=${encodeURIComponent(t.dataset.tag)}`);
     });
 
     await loadData();
