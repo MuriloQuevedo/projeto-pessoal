@@ -298,7 +298,9 @@ def write_feed(items, base):
     for it in recent:
         url = f"{base}/ler/{it['slug']}.html"
         cover = f'<p><img src="{esc(base)}/{esc(it["cover"])}" alt=""></p>' if it.get("cover") else ""
-        content = (cover + it["html"].strip()).replace("]]>", "]]]]><![CDATA[>")
+        # Links entre textos (#/jogo/...) só funcionam no site; no feed vão completos.
+        body = it["html"].strip().replace('href="#/', f'href="{esc(base)}/index.html#/')
+        content = (cover + body).replace("]]>", "]]]]><![CDATA[>")
         cats = "".join(f"\n      <category>{esc(t)}</category>" for t in it.get("tags", []))
         by = f" — {esc(it['author'])}" if it.get("author") else ""
         entries.append(f"""    <item>
