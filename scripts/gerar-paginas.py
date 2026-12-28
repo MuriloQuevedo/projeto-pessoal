@@ -354,6 +354,9 @@ def main():
             print(f"Aviso: slug repetido '{item['slug']}'; a página fica com o último.")
         if not item["html"]:
             print(f"Aviso: {item['folder']}/{name} não existe; a página sai sem texto.")
+        # Padrão do site: todo ensaio abre com uma citação, antes do primeiro parágrafo.
+        elif not re.search(r"<blockquote[^>]*>\s*[^<\s]", re.split(r'<p(?! class="small")[ >]', item["html"])[0]):
+            print(f"Aviso: {item['folder']}/{name} não abre com uma citação.")
         expected.add(name)
         (OUT / name).write_text(build_page(shell, item, base), "utf-8")
     # Remove páginas de textos que saíram dos JSON.
