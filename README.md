@@ -21,6 +21,7 @@ Eu queria um lugar meu para guardar o que escrevo depois de terminar uma obra, e
 - **Página de leitura** em uma coluna de cerca de 68 caracteres, com sumário gerado a partir dos subtítulos, tempo estimado de leitura, barra de progresso, modo foco e sugestões de "Leia também".
 - **Retomar leitura:** o progresso de cada ensaio fica salvo no `localStorage`, e o site oferece voltar de onde você parou.
 - **Compartilhar:** botão que abre a folha de compartilhamento do celular, link direto para cada subtítulo e compartilhamento de trechos selecionados. Cada texto tem uma prévia própria (título, descrição e imagem) no WhatsApp e no Instagram.
+- **Buscadores e feed:** cada texto tem uma página com o ensaio inteiro no HTML, listada no `sitemap.xml`, para o Google encontrar. O `feed.xml` (RSS) avisa quem usa leitor de feed quando sai um texto novo.
 - **Acessibilidade:** link para pular a navegação, navegação por teclado, foco levado ao título a cada troca de página, `aria-current` na navegação e respeito a `prefers-reduced-motion`.
 
 ## Como funciona
@@ -57,12 +58,17 @@ O layout é desenhado primeiro para o celular (375 px de largura), já que a mai
 
 Fontes (Google Fonts): **Fraunces** nos títulos, **Newsreader** no texto dos ensaios e **JetBrains Mono** em rótulos, datas e tags.
 
-### Prévia dos links
+### Páginas de cada texto, sitemap e feed
 
-Os robôs que montam a prévia de um link (WhatsApp, Instagram, Facebook) ignoram tudo depois do `#`, então sem ajuda todo link mostraria a prévia da página inicial. Por isso existe a pasta `ler/`: uma página leve por texto, com título, descrição e imagem próprios, que redireciona o leitor para o ensaio. O botão "Compartilhar" usa esses links (`/ler/<slug>.html`).
+Buscadores e robôs de prévia (Google, WhatsApp, Instagram) ignoram tudo depois do `#` e não esperam o JavaScript carregar o texto. Sem ajuda, todo link mostraria a prévia da página inicial e o Google não leria nenhum ensaio. Por isso existe a pasta `ler/`: uma página por texto, com título, descrição, imagem de prévia e o ensaio inteiro já no HTML.
 
-- `scripts/gerar-previas.py` cria as páginas de `ler/`. Usa só a biblioteca padrão do Python.
-- O `netlify.toml` roda esse script a cada publicação com o endereço do site (variável `URL` do Netlify), porque o WhatsApp exige endereços completos para mostrar a imagem.
+- A página é montada a partir do `index.html` (mesmo cabeçalho, fontes e estilos) e tem `<base href="../">`, então os caminhos funcionam como se ela estivesse na raiz.
+- Quando o JavaScript roda, um script curto coloca a rota do texto no endereço (`ler/<slug>.html#/jogo/<slug>`) sem recarregar, e o `app.js` assume a página como em qualquer outro texto: sumário, progresso, modo foco e "Leia também". Sem JavaScript, o texto continua legível.
+- O botão "Compartilhar" usa esses endereços (`/ler/<slug>.html`).
+- `sitemap.xml` lista a página inicial, o Sobre e todas as páginas de `ler/`; o `robots.txt` aponta para ele. Para o Google começar a ler, cadastre o site no [Search Console](https://search.google.com/search-console) e envie o endereço do sitemap.
+- `feed.xml` é um feed RSS com todos os textos completos, do mais novo para o mais antigo.
+
+`scripts/gerar-paginas.py` cria tudo isso usando só a biblioteca padrão do Python. O `netlify.toml` roda o script a cada publicação com o endereço do site (variável `URL` do Netlify), porque prévias, sitemap e feed exigem endereços completos.
 - As imagens de prévia têm 1200×630 px: `imagens/og/<slug>.jpg` para cada texto e `imagens/og-default.jpg` para o site. São geradas por `scripts/gerar-imagens.py`.
 
 Para conferir depois de publicar, cole o link numa conversa do WhatsApp ou use o [depurador de compartilhamento da Meta](https://developers.facebook.com/tools/debug/), que também atualiza o cache do Instagram e do Facebook.
@@ -83,8 +89,11 @@ Para conferir depois de publicar, cole o link numa conversa do WhatsApp ou use o
 ├── imagens/            capas em WebP
 │   ├── min/            capas reduzidas para a grade (geradas)
 │   └── og/             imagens de prévia de cada texto (geradas)
-├── ler/                páginas de prévia de cada texto (geradas)
-├── scripts/            geradores de imagens e de prévias
+├── ler/                página de cada texto, com o ensaio no HTML (geradas)
+├── scripts/            geradores de imagens e de páginas
+├── sitemap.xml         lista de páginas para buscadores (gerado)
+├── robots.txt          aponta para o sitemap (gerado)
+├── feed.xml            feed RSS (gerado)
 ├── netlify.toml        configuração de publicação
 └── docs/               capturas de tela deste README
 ```
@@ -126,15 +135,14 @@ pip install pillow
 python3 scripts/gerar-imagens.py
 ```
 
-O script só cria o que falta ou mudou (título, autor ou capa); para refazer tudo, use `--tudo`. Se pular este passo, o site usa a capa original e a prévia geral do site. As páginas de `ler/` são geradas pelo Netlify na publicação.
+O script só cria o que falta ou mudou (título, autor ou capa); para refazer tudo, use `--tudo`. Se pular este passo, o site usa a capa original e a prévia geral do site. As páginas de `ler/`, o sitemap e o feed são gerados pelo Netlify na publicação; para vê-los localmente, rode `python3 scripts/gerar-paginas.py`.
 
 ## Publicação
 
-O site é publicado pelo Netlify a partir do branch `principal`. Cada push atualiza o site em poucos minutos, e cada pull request ganha uma prévia própria. O único passo de build é o `scripts/gerar-previas.py` (veja `netlify.toml`).
+O site é publicado pelo Netlify a partir do branch `principal`. Cada push atualiza o site em poucos minutos, e cada pull request ganha uma prévia própria. O único passo de build é o `scripts/gerar-paginas.py` (veja `netlify.toml`).
 
 ## Limitações e próximos passos
 
-- Como o conteúdo é montado por JavaScript, os mecanismos de busca enxergam pouco do texto. As páginas de `ler/` já têm título e descrição; o próximo passo seria colocar o texto inteiro nelas no momento da publicação.
 - As imagens de `imagens/min/` e `imagens/og/` precisam ser geradas na máquina, porque o Netlify não tem o Pillow instalado por padrão.
 - Não há testes automatizados no repositório. Um primeiro passo seria testar o roteador e a busca.
 

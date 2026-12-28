@@ -47,6 +47,14 @@
       "date": "2026-12-08",
       "cover": "imagens/dawnwalker.webp",
       "tags": ["rpg", "vampiros", "combate", "potencial"]
+    },
+    {
+      "slug": "phantom-blade-zero",
+      "title": "Phantom Blade Zero",
+      "author": "S-GAME",
+      "date": "2026-12-28",
+      "cover": "imagens/phantom-blade-zero.webp",
+      "tags": ["ação", "wuxia", "missões secundárias", "chefes"]
     }
   ]
 }

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://muriloquevedo.netlify.app/sitemap.xml
