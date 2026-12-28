@@ -1256,8 +1256,8 @@ body {
 }
 
 /* Capitular no primeiro parágrafo do texto */
-.content > p:first-of-type::first-letter,
-.content > article > p:first-of-type::first-letter {
+.content > p:first-of-type:not(.small)::first-letter,
+.content > article > p:first-of-type:not(.small)::first-letter {
   font-family: var(--font-title);
   font-style: italic;
   font-size: 3.4em;
