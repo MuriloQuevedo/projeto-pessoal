@@ -30,7 +30,7 @@
     "author": "Attack on Titan",
     "date": "2025-11-07",
     "cover": "imagens/eren.webp",
-    "tags": ["liberdade", "dissonancia", "trauma", "determinismo"]
+    "tags": ["liberdade", "autoengano", "trauma", "determinismo"]
   },
     {
       "slug": "magneto",
@@ -108,7 +108,7 @@
       "author": "Jujutsu Kaisen",
       "date": "2025-11-07",
      "cover": "imagens/yuji.webp",
-      "tags": ["culpa-do-sobrevivente", "empatia", "depressao-funcional", "irmandade"]
+      "tags": ["culpa-do-sobrevivente", "empatia", "luto", "irmandade"]
     }
   ]
 }
