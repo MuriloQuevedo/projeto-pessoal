@@ -113,7 +113,7 @@ Também funciona com a extensão Live Server do VS Code.
 
 ## Como adicionar um ensaio
 
-1. Copie `analises/_template.html` para a pasta da seção, com o nome do slug (por exemplo, `analises/dom-casmurro.html`), e escreva o texto. Apague o `<h1>` do modelo, porque a página já mostra o título, e use `<h2>` para os subtítulos: eles formam o sumário.
+1. Copie `analises/_template.html` para a pasta da seção, com o nome do slug (por exemplo, `analises/dom-casmurro.html`), e escreva o texto. Todo ensaio abre com uma frase entre aspas em `<blockquote>`, dita por alguém na própria obra ou por um filósofo, com o nome de quem disse; o gerador de páginas avisa se ela faltar. Apague o `<h1>` do modelo, porque a página já mostra o título, e use `<h2>` para os subtítulos: eles formam o sumário.
 2. Coloque a capa em `imagens/` (de preferência em WebP, em pé, na proporção 3:4).
 3. Registre a obra no JSON da seção:
 
